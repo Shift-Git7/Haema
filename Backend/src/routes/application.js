@@ -9,6 +9,17 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 
 const statusLabel = { pending: '검토 중', accepted: '합격', rejected: '탈락' };
 
+function unwrapRows(data) {
+  if (data === null || data === undefined) return [];
+  if (Array.isArray(data)) return data;
+  if (data.data !== undefined) {
+    if (Array.isArray(data.data)) return data.data;
+    if (data.data !== null) return [data.data];
+    return [];
+  }
+  return [data];
+}
+
 function toApplication(row) {
   const board = row.boards ?? row.board ?? null;
   return {
@@ -58,7 +69,7 @@ applicationRouter.post('/record/:boardId', async (req, res, next) => {
       .eq('id', boardId)
       .maybeSingle();
     if (boardError) return next(boardError);
-    if (!boardData?.data?.[0]) return res.status(404).json({ error: '모집 공고를 찾을 수 없습니다.' });
+    if (!unwrapRows(boardData)[0]) return res.status(404).json({ error: '모집 공고를 찾을 수 없습니다.' });
 
     let record;
     try {
@@ -70,7 +81,7 @@ applicationRouter.post('/record/:boardId', async (req, res, next) => {
         return res.status(409).json({ error: '이미 지원한 공고입니다.' });
       }
       if (error) return next(error);
-      const rows = Array.isArray(data) ? data : (data?.data ?? []);
+      const rows = unwrapRows(data);
       record = rows[0] ?? null;
     } catch (error) {
       if (error?.code === '23505') {
@@ -100,7 +111,7 @@ applicationRouter.get('/record', async (req, res, next) => {
       .eq('applicant_id', applicantId)
       .order('created_at', { ascending: false });
     if (error) return next(error);
-    const rows = Array.isArray(data) ? data : (data?.data ?? []);
+    const rows = unwrapRows(data);
     return res.json({ applications: rows.map(toApplication) });
   } catch (error) {
     return next(error);
@@ -126,8 +137,9 @@ applicationRouter.get('/record/state/:boardId', async (req, res, next) => {
       .eq('board_id', boardId)
       .maybeSingle();
     if (error) return next(error);
-    if (!data?.data?.[0]) return res.status(404).json({ error: '지원 내역을 찾을 수 없습니다.' });
-    return res.json({ status: data.data[0].status, statusLabel: statusLabel[data.data[0].status] });
+    const rows = unwrapRows(data);
+    if (!rows[0]) return res.status(404).json({ error: '지원 내역을 찾을 수 없습니다.' });
+    return res.json({ status: rows[0].status, statusLabel: statusLabel[rows[0].status] });
   } catch (error) {
     return next(error);
   }

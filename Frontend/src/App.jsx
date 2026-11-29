@@ -9,6 +9,7 @@ import ApplyModal from './components/ApplyModal.jsx'
 import ApplicantDetailModal from './components/ApplicantDetailModal.jsx'
 import AccountActionModal from './components/AccountActionModal.jsx'
 import Brand from './components/Brand.jsx'
+import { categoryClassName } from './data/recruitments.js'
 import {
   API_BASE_URL,
   ACCESS_TOKEN_KEY,

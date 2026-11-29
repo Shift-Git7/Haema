@@ -5,6 +5,17 @@ import { createAdminClient } from '../lib/supabase.js';
 export const profileRouter = Router();
 profileRouter.use(requireAuth);
 
+function unwrapRows(data) {
+  if (data === null || data === undefined) return [];
+  if (Array.isArray(data)) return data;
+  if (data.data !== undefined) {
+    if (Array.isArray(data.data)) return data.data;
+    if (data.data !== null) return [data.data];
+    return [];
+  }
+  return [data];
+}
+
 profileRouter.get('/mypage/:id', async (req, res, next) => {
   try {
     if (req.params.id !== req.authUser.id) {
@@ -27,12 +38,13 @@ profileRouter.get('/mypage/:id', async (req, res, next) => {
     if (profileResult.error) return next(profileResult.error);
     if (createdResult.error) return next(createdResult.error);
     if (appliedResult.error) return next(appliedResult.error);
-    if (!profileResult.data) return res.status(404).json({ error: '프로필을 찾을 수 없습니다.' });
+    const profileRow = unwrapRows(profileResult.data)[0];
+    if (!profileRow) return res.status(404).json({ error: '프로필을 찾을 수 없습니다.' });
 
     const statusLabels = { pending: '검토 중', accepted: '합격', rejected: '탈락' };
     return res.json({
-      profile: profileResult.data,
-      createdBoards: (createdResult.data ?? []).map((board) => ({
+      profile: profileRow,
+      createdBoards: unwrapRows(createdResult.data).map((board) => ({
         id: board.id,
         eventName: board.event_name,
         title: board.title,
@@ -40,7 +52,7 @@ profileRouter.get('/mypage/:id', async (req, res, next) => {
         recruitmentCount: board.recruitment_count,
         createdAt: board.created_at,
       })),
-      appliedBoards: (appliedResult.data ?? []).map((application) => ({
+      appliedBoards: unwrapRows(appliedResult.data).map((application) => ({
         applicationId: application.id,
         status: application.status,
         statusLabel: statusLabels[application.status] ?? application.status,
