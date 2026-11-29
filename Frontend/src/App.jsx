@@ -1,15 +1,15 @@
-'use client'
+"use client";
 
-import { useEffect, useMemo, useState } from 'react'
-import Header from './components/Header.jsx'
-import Footer from './components/Footer.jsx'
-import RecruitmentCard from './components/RecruitmentCard.jsx'
-import RecruitmentModal from './components/RecruitmentModal.jsx'
-import ApplyModal from './components/ApplyModal.jsx'
-import ApplicantDetailModal from './components/ApplicantDetailModal.jsx'
-import AccountActionModal from './components/AccountActionModal.jsx'
-import Brand from './components/Brand.jsx'
-import { categoryClassName } from './data/recruitments.js'
+import { useEffect, useMemo, useRef, useState } from "react";
+import Header from "./components/Header.jsx";
+import Footer from "./components/Footer.jsx";
+import RecruitmentCard from "./components/RecruitmentCard.jsx";
+import RecruitmentModal from "./components/RecruitmentModal.jsx";
+import ApplyModal from "./components/ApplyModal.jsx";
+import ApplicantDetailModal from "./components/ApplicantDetailModal.jsx";
+import AccountActionModal from "./components/AccountActionModal.jsx";
+import Brand from "./components/Brand.jsx";
+import { categoryClassName } from "./data/recruitments.js";
 import {
   API_BASE_URL,
   ACCESS_TOKEN_KEY,
@@ -20,7 +20,7 @@ import {
   getRecruitmentForm,
   mapBoard,
   readRawStorage,
-} from './api.js'
+} from "./api.js";
 
 function PageHeading({ eyebrow, title, children }) {
   return (
@@ -31,21 +31,39 @@ function PageHeading({ eyebrow, title, children }) {
       </div>
       {children}
     </div>
-  )
+  );
 }
 
-function BoardPage({ recruitments, onCreate, onOpen, onLogin, error, loading, authenticated }) {
-  const [query, setQuery] = useState('')
-  const [sort, setSort] = useState('latest')
-  const [visibleCount, setVisibleCount] = useState(6)
-  useEffect(() => setVisibleCount(6), [query])
+function BoardPage({
+  recruitments,
+  onCreate,
+  onOpen,
+  onLogin,
+  error,
+  loading,
+  authenticated,
+}) {
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("latest");
+  const [visibleCount, setVisibleCount] = useState(6);
+  useEffect(() => setVisibleCount(6), [query]);
   const visibleRecruitments = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase()
+    const normalizedQuery = query.trim().toLocaleLowerCase();
     return recruitments
-      .filter((item) => !normalizedQuery || `${item.title} ${item.organizer}`.toLocaleLowerCase().includes(normalizedQuery))
-      .sort((a, b) => (sort === 'deadline' ? a.daysLeft - b.daysLeft : b.createdAt - a.createdAt))
-  }, [recruitments, query, sort])
-  const shownRecruitments = visibleRecruitments.slice(0, visibleCount)
+      .filter(
+        (item) =>
+          !normalizedQuery ||
+          `${item.title} ${item.organizer}`
+            .toLocaleLowerCase()
+            .includes(normalizedQuery),
+      )
+      .sort((a, b) =>
+        sort === "deadline"
+          ? a.daysLeft - b.daysLeft
+          : b.createdAt - a.createdAt,
+      );
+  }, [recruitments, query, sort]);
+  const shownRecruitments = visibleRecruitments.slice(0, visibleCount);
 
   return (
     <main className="main-content" id="board" aria-busy={loading}>
@@ -66,10 +84,15 @@ function BoardPage({ recruitments, onCreate, onOpen, onLogin, error, loading, au
         </label>
       </section>
       <div className="results-row">
-        <span>전체 <strong>{visibleRecruitments.length}개</strong>의 공고</span>
+        <span>
+          전체 <strong>{visibleRecruitments.length}개</strong>의 공고
+        </span>
         <label>
           <span className="sr-only">정렬 순서</span>
-          <select value={sort} onChange={(event) => setSort(event.target.value)}>
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value)}
+          >
             <option value="latest">최신 등록순</option>
             <option value="deadline">마감 임박순</option>
           </select>
@@ -79,7 +102,9 @@ function BoardPage({ recruitments, onCreate, onOpen, onLogin, error, loading, au
         <div className="empty-state">
           <strong>공고를 불러오지 못했어요.</strong>
           <span>{error}</span>
-          <button className="button button--outline" onClick={onLogin}>로그인 화면으로</button>
+          <button className="button button--outline" onClick={onLogin}>
+            로그인 화면으로
+          </button>
         </div>
       ) : loading ? (
         <div className="empty-state" role="status" aria-live="polite">
@@ -93,13 +118,21 @@ function BoardPage({ recruitments, onCreate, onOpen, onLogin, error, loading, au
         </div>
       ) : (
         <div className="empty-state">
-          <strong>{authenticated ? '등록된 모집 공고가 없어요.' : '공고를 보려면 로그인해 주세요.'}</strong>
+          <strong>
+            {authenticated
+              ? "등록된 모집 공고가 없어요."
+              : "공고를 보려면 로그인해 주세요."}
+          </strong>
           <span>
             {authenticated
-              ? '백엔드에 공고가 등록되면 이곳에 표시됩니다.'
-              : '학교 계정으로 로그인하면 백엔드의 공고를 불러옵니다.'}
+              ? "백엔드에 공고가 등록되면 이곳에 표시됩니다."
+              : "학교 계정으로 로그인하면 백엔드의 공고를 불러옵니다."}
           </span>
-          {!authenticated && <button className="button button--outline" onClick={onLogin}>로그인</button>}
+          {!authenticated && (
+            <button className="button button--outline" onClick={onLogin}>
+              로그인
+            </button>
+          )}
         </div>
       )}
       {visibleRecruitments.length > shownRecruitments.length && (
@@ -110,41 +143,54 @@ function BoardPage({ recruitments, onCreate, onOpen, onLogin, error, loading, au
         </div>
       )}
     </main>
-  )
+  );
 }
 
 function CreatePage({ initialRecruitment, onSave, onCancel }) {
-  const isEditing = Boolean(initialRecruitment)
-  const [form, setForm] = useState(() => getRecruitmentForm(initialRecruitment))
-  const [error, setError] = useState('')
+  const isEditing = Boolean(initialRecruitment);
+  const [form, setForm] = useState(() =>
+    getRecruitmentForm(initialRecruitment),
+  );
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submittingRef = useRef(false);
 
   function update(event) {
-    setForm({ ...form, [event.target.name]: event.target.value })
+    setForm({ ...form, [event.target.name]: event.target.value });
   }
 
   async function submit(event) {
-    event.preventDefault()
+    event.preventDefault();
+    // Prevent rapid clicks from sending duplicate create requests.
+    if (submittingRef.current) return;
     if (!/^https?:\/\//i.test(form.url)) {
-      setError('http:// 또는 https://로 시작하는 대회 URL을 입력해 주세요.')
-      return
+      setError("http:// 또는 https://로 시작하는 대회 URL을 입력해 주세요.");
+      return;
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.deadline)) {
-      setError('마감일을 확인해 주세요.')
-      return
+      setError("마감일을 확인해 주세요.");
+      return;
     }
-    setError('')
+    submittingRef.current = true;
+    setBusy(true);
+    setError("");
     try {
-      await onSave({ ...form, people: Number(form.people) })
+      await onSave({ ...form, people: Number(form.people) });
     } catch (saveError) {
-      setError(saveError.message)
+      setError(saveError.message);
+    } finally {
+      submittingRef.current = false;
+      setBusy(false);
     }
   }
 
   return (
     <main className="form-page">
       <div className="form-intro">
-        <p className="eyebrow">{isEditing ? 'EDIT RECRUITMENT' : 'NEW RECRUITMENT'}</p>
-        <h1>{isEditing ? '모집 공고 수정' : '모집 공고 작성'}</h1>
+        <p className="eyebrow">
+          {isEditing ? "EDIT RECRUITMENT" : "NEW RECRUITMENT"}
+        </p>
+        <h1>{isEditing ? "모집 공고 수정" : "모집 공고 작성"}</h1>
         <p>함께 도전할 팀원에게 필요한 정보를 알려주세요.</p>
       </div>
       <form className="recruitment-form" onSubmit={submit}>
@@ -158,16 +204,37 @@ function CreatePage({ initialRecruitment, onSave, onCancel }) {
           </div>
           <label>
             대회명
-            <input required maxLength="200" name="organizer" value={form.organizer} onChange={update} placeholder="대회명을 입력해 주세요" />
+            <input
+              required
+              maxLength="200"
+              name="organizer"
+              value={form.organizer}
+              onChange={update}
+              placeholder="대회명을 입력해 주세요"
+            />
           </label>
           <div className="form-columns">
             <label>
               모집 마감일
-              <input required name="deadline" type="date" value={form.deadline} onChange={update} />
+              <input
+                required
+                name="deadline"
+                type="date"
+                value={form.deadline}
+                onChange={update}
+              />
             </label>
             <label>
               원문 대회 URL
-              <input required maxLength="2048" name="url" type="url" value={form.url} onChange={update} placeholder="https://example.com/event" />
+              <input
+                required
+                maxLength="2048"
+                name="url"
+                type="url"
+                value={form.url}
+                onChange={update}
+                placeholder="https://example.com/event"
+              />
             </label>
           </div>
         </section>
@@ -181,58 +248,116 @@ function CreatePage({ initialRecruitment, onSave, onCancel }) {
           </div>
           <label>
             공고 제목
-            <input required name="title" maxLength="200" value={form.title} onChange={update} placeholder="지원자가 한눈에 이해할 수 있는 제목을 작성해 주세요" />
+            <input
+              required
+              name="title"
+              maxLength="200"
+              value={form.title}
+              onChange={update}
+              placeholder="지원자가 한눈에 이해할 수 있는 제목을 작성해 주세요"
+            />
           </label>
           <div className="form-columns">
             <label>
               모집 인원
-              <input required name="people" type="number" min="1" max="100" step="1" value={form.people} onChange={update} placeholder="1~100명" />
+              <input
+                required
+                name="people"
+                type="number"
+                min="1"
+                max="100"
+                step="1"
+                value={form.people}
+                onChange={update}
+                placeholder="1~100명"
+              />
             </label>
             <label>
               연락 이메일
-              <input required name="contact" type="email" maxLength="254" value={form.contact} onChange={update} placeholder="team@example.com" />
+              <input
+                required
+                name="contact"
+                type="email"
+                maxLength="254"
+                value={form.contact}
+                onChange={update}
+                placeholder="team@example.com"
+              />
             </label>
           </div>
           <label>
             모집 내용
-            <textarea required maxLength="10000" name="content" value={form.content} onChange={update} placeholder="프로젝트 소개, 필요한 역할, 활동 계획 등을 자유롭게 작성해 주세요." />
+            <textarea
+              required
+              maxLength="10000"
+              name="content"
+              value={form.content}
+              onChange={update}
+              placeholder="프로젝트 소개, 필요한 역할, 활동 계획 등을 자유롭게 작성해 주세요."
+            />
           </label>
         </section>
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
         <div className="form-actions">
-          <button type="button" className="button button--outline" onClick={onCancel}>
+          <button
+            type="button"
+            className="button button--outline"
+            onClick={onCancel}
+          >
             취소
           </button>
-          <button className="button button--primary">
-            {isEditing ? '수정 내용 저장' : '공고 등록하기'} <span>→</span>
+          <button className="button button--primary" disabled={busy}>
+            {busy
+              ? "저장 중..."
+              : isEditing
+                ? "수정 내용 저장"
+                : "공고 등록하기"}{" "}
+            <span>→</span>
           </button>
         </div>
       </form>
     </main>
-  )
+  );
 }
 
-function MyPage({ recruitments, applications, profile, onSaveProfile, onDelete, onOpenPost, onEditPost, onDecideApplication, onLogout, onWithdraw }) {
-  const [tab, setTab] = useState('profile')
-  const [selectedApplication, setSelectedApplication] = useState(null)
-  const [accountAction, setAccountAction] = useState(null)
-  const [selectedApplicant, setSelectedApplicant] = useState(null)
-  const [dashboardError, setDashboardError] = useState('')
-  const mine = recruitments.filter((item) => item.owner === 'me')
-  const myApplications = applications.filter((application) => application.applicantId === 'me')
+function MyPage({
+  recruitments,
+  applications,
+  profile,
+  onSaveProfile,
+  onDelete,
+  onOpenPost,
+  onEditPost,
+  onDecideApplication,
+  onLogout,
+  onWithdraw,
+}) {
+  const [tab, setTab] = useState("profile");
+  const [selectedApplication, setSelectedApplication] = useState(null);
+  const [accountAction, setAccountAction] = useState(null);
+  const [selectedApplicant, setSelectedApplicant] = useState(null);
+  const [dashboardError, setDashboardError] = useState("");
+  const mine = recruitments.filter((item) => item.owner === "me");
+  const myApplications = applications.filter(
+    (application) => application.applicantId === "me",
+  );
 
   async function runAction(action) {
-    setDashboardError('')
+    setDashboardError("");
     try {
-      await action()
+      await action();
     } catch (error) {
-      setDashboardError(error.message)
+      setDashboardError(error.message);
     }
   }
 
   function submitProfile(event) {
-    event.preventDefault()
-    void runAction(() => onSaveProfile(profile))
+    event.preventDefault();
+    void runAction(() => onSaveProfile(profile));
   }
 
   return (
@@ -241,23 +366,30 @@ function MyPage({ recruitments, applications, profile, onSaveProfile, onDelete, 
         <div className="profile-summary">
           <div className="profile-avatar">계</div>
           <span>내 계정</span>
-          <strong>{profile.email || '로그인 계정'}</strong>
+          <strong>{profile.email || "로그인 계정"}</strong>
         </div>
         <nav aria-label="마이페이지 메뉴">
           {[
-            ['profile', '프로필 관리'],
-            ['posts', `내가 작성한 공고  ${mine.length}`],
-            ['applications', `내가 지원한 공고  ${myApplications.length}`],
+            ["profile", "프로필 관리"],
+            ["posts", `내가 작성한 공고  ${mine.length}`],
+            ["applications", `내가 지원한 공고  ${myApplications.length}`],
           ].map(([key, label]) => (
-            <button key={key} className={tab === key ? 'is-selected' : ''} onClick={() => setTab(key)}>
+            <button
+              key={key}
+              className={tab === key ? "is-selected" : ""}
+              onClick={() => setTab(key)}
+            >
               {label}
             </button>
           ))}
         </nav>
         <div className="account-actions">
           <span>계정</span>
-          <button onClick={() => setAccountAction('logout')}>로그아웃</button>
-          <button className="account-actions__withdraw" onClick={() => setAccountAction('withdraw')}>
+          <button onClick={() => setAccountAction("logout")}>로그아웃</button>
+          <button
+            className="account-actions__withdraw"
+            onClick={() => setAccountAction("withdraw")}
+          >
             회원 탈퇴
           </button>
         </div>
@@ -265,81 +397,165 @@ function MyPage({ recruitments, applications, profile, onSaveProfile, onDelete, 
       <section className="dashboard-content">
         <p className="eyebrow">MY HAEMA</p>
         <div className="dashboard-heading">
-          <h1>{tab === 'profile' ? '프로필 관리' : tab === 'posts' ? '내가 작성한 공고' : '내가 지원한 공고'}</h1>
+          <h1>
+            {tab === "profile"
+              ? "프로필 관리"
+              : tab === "posts"
+                ? "내가 작성한 공고"
+                : "내가 지원한 공고"}
+          </h1>
           <p>작성한 공고와 지원 현황을 관리해요.</p>
         </div>
-        {dashboardError && <p className="form-error" role="alert">{dashboardError}</p>}
-        {tab === 'profile' ? (
+        {dashboardError && (
+          <p className="form-error" role="alert">
+            {dashboardError}
+          </p>
+        )}
+        {tab === "profile" ? (
           <form className="profile-form" onSubmit={submitProfile}>
             <div className="profile-avatar profile-avatar--large">계</div>
             <div className="profile-fields">
               <label>
                 전공
-                <input value={profile.major} onChange={(event) => onSaveProfile({ ...profile, major: event.target.value }, false)} />
+                <input
+                  value={profile.major}
+                  onChange={(event) =>
+                    onSaveProfile(
+                      { ...profile, major: event.target.value },
+                      false,
+                    )
+                  }
+                />
               </label>
               <label>
                 수상 경력
-                <textarea value={profile.awards} onChange={(event) => onSaveProfile({ ...profile, awards: event.target.value }, false)} />
+                <textarea
+                  value={profile.awards}
+                  onChange={(event) =>
+                    onSaveProfile(
+                      { ...profile, awards: event.target.value },
+                      false,
+                    )
+                  }
+                />
               </label>
               <button className="button button--primary">변경사항 저장</button>
             </div>
           </form>
-        ) : tab === 'posts' ? (
+        ) : tab === "posts" ? (
           <div className="owned-list">
             {mine.length ? (
               mine.map((item) => {
-                const applicants = applications.filter((application) => application.recruitmentId === item.id && application.applicantId !== 'me')
+                const applicants = applications.filter(
+                  (application) =>
+                    application.recruitmentId === item.id &&
+                    application.applicantId !== "me",
+                );
                 return (
-                  <article className="owned-card owned-card--post" key={item.id}>
+                  <article
+                    className="owned-card owned-card--post"
+                    key={item.id}
+                  >
                     <div className="owned-card__details">
-                      <span className={`category ${categoryClassName(item.category)}`}>{item.category} · D-{item.daysLeft}</span>
-                      <button className="owned-card__open owned-card__post-title" onClick={() => onOpenPost(item)}>
+                      <span
+                        className={`category ${categoryClassName(item.category)}`}
+                      >
+                        {item.category} · D-{item.daysLeft}
+                      </span>
+                      <button
+                        className="owned-card__open owned-card__post-title"
+                        onClick={() => onOpenPost(item)}
+                      >
                         <strong>{item.title}</strong>
                         <span>공고 상세 보기 →</span>
                       </button>
                       <p>{item.organizer}</p>
                       <section className="applicant-section">
-                        <h3>지원서 목록 <span>{applicants.length}건</span></h3>
+                        <h3>
+                          지원서 목록 <span>{applicants.length}건</span>
+                        </h3>
                         {applicants.length ? (
                           applicants.map((application) => (
-                            <article className="applicant-row" key={application.id}>
+                            <article
+                              className="applicant-row"
+                              key={application.id}
+                            >
                               <div className="applicant-row__info">
-                                <button className="applicant-name-button" onClick={() => setSelectedApplicant(application)}>
+                                <button
+                                  className="applicant-name-button"
+                                  onClick={() =>
+                                    setSelectedApplicant(application)
+                                  }
+                                >
                                   지원서 내용 보기
                                 </button>
                                 <p>{application.introduction}</p>
                               </div>
                               <div className="applicant-row__actions">
-                                {application.status === 'pending' ? (
+                                {application.status === "pending" ? (
                                   <>
-                                    <button className="button button--outline button--danger" onClick={() => runAction(() => onDecideApplication(application.id, 'rejected'))}>
+                                    <button
+                                      className="button button--outline button--danger"
+                                      onClick={() =>
+                                        runAction(() =>
+                                          onDecideApplication(
+                                            application.id,
+                                            "rejected",
+                                          ),
+                                        )
+                                      }
+                                    >
                                       탈락
                                     </button>
-                                    <button className="button button--primary" onClick={() => runAction(() => onDecideApplication(application.id, 'accepted'))}>
+                                    <button
+                                      className="button button--primary"
+                                      onClick={() =>
+                                        runAction(() =>
+                                          onDecideApplication(
+                                            application.id,
+                                            "accepted",
+                                          ),
+                                        )
+                                      }
+                                    >
                                       합격
                                     </button>
                                   </>
                                 ) : (
-                                  <span className={`application-status application-status--${application.status}`}>{getApplicationStatusLabel(application.status)}</span>
+                                  <span
+                                    className={`application-status application-status--${application.status}`}
+                                  >
+                                    {getApplicationStatusLabel(
+                                      application.status,
+                                    )}
+                                  </span>
                                 )}
                               </div>
                             </article>
                           ))
                         ) : (
-                          <p className="applicant-empty">아직 지원서가 없어요.</p>
+                          <p className="applicant-empty">
+                            아직 지원서가 없어요.
+                          </p>
                         )}
                       </section>
                     </div>
                     <div className="owned-card__actions">
-                      <button className="button button--outline" onClick={() => onEditPost(item)}>
+                      <button
+                        className="button button--outline"
+                        onClick={() => onEditPost(item)}
+                      >
                         수정
                       </button>
-                      <button className="button button--outline button--danger" onClick={() => runAction(() => onDelete(item.id))}>
+                      <button
+                        className="button button--outline button--danger"
+                        onClick={() => runAction(() => onDelete(item.id))}
+                      >
                         삭제
                       </button>
                     </div>
                   </article>
-                )
+                );
               })
             ) : (
               <div className="empty-state">
@@ -354,10 +570,17 @@ function MyPage({ recruitments, applications, profile, onSaveProfile, onDelete, 
               myApplications.map((item) => (
                 <article className="owned-card" key={item.id}>
                   <div>
-                    <span className={`application-status application-status--${item.status}`}>{getApplicationStatusLabel(item.status)}</span>
+                    <span
+                      className={`application-status application-status--${item.status}`}
+                    >
+                      {getApplicationStatusLabel(item.status)}
+                    </span>
                     <h2>{item.title}</h2>
                   </div>
-                  <button className="button button--outline" onClick={() => setSelectedApplication(item)}>
+                  <button
+                    className="button button--outline"
+                    onClick={() => setSelectedApplication(item)}
+                  >
                     지원 결과 보기 →
                   </button>
                 </article>
@@ -371,60 +594,109 @@ function MyPage({ recruitments, applications, profile, onSaveProfile, onDelete, 
           </div>
         )}
       </section>
-      <ApplicantDetailModal applicant={selectedApplicant} onClose={() => setSelectedApplicant(null)} />
+      <ApplicantDetailModal
+        applicant={selectedApplicant}
+        onClose={() => setSelectedApplicant(null)}
+      />
       {accountAction && (
-        <AccountActionModal mode={accountAction} onClose={() => setAccountAction(null)} onConfirm={() => (accountAction === 'logout' ? onLogout() : onWithdraw())} />
+        <AccountActionModal
+          mode={accountAction}
+          onClose={() => setAccountAction(null)}
+          onConfirm={() =>
+            accountAction === "logout" ? onLogout() : onWithdraw()
+          }
+        />
       )}
       {selectedApplication && (
-        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedApplication(null) }}>
-          <section className="application-detail" role="dialog" aria-modal="true" aria-labelledby="application-title">
-            <button className="modal-close modal-close--light" onClick={() => setSelectedApplication(null)} aria-label="닫기">
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget)
+              setSelectedApplication(null);
+          }}
+        >
+          <section
+            className="application-detail"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="application-title"
+          >
+            <button
+              className="modal-close modal-close--light"
+              onClick={() => setSelectedApplication(null)}
+              aria-label="닫기"
+            >
               ×
             </button>
             <p className="eyebrow">APPLICATION RESULT</p>
             <h2 id="application-title">지원 결과</h2>
             <p className="form-context">{selectedApplication.title}</p>
-            <span className={`application-status application-status--${selectedApplication.status}`}>{getApplicationStatusLabel(selectedApplication.status)}</span>
-            <button className="button button--outline" onClick={() => setSelectedApplication(null)}>닫기</button>
+            <span
+              className={`application-status application-status--${selectedApplication.status}`}
+            >
+              {getApplicationStatusLabel(selectedApplication.status)}
+            </span>
+            <button
+              className="button button--outline"
+              onClick={() => setSelectedApplication(null)}
+            >
+              닫기
+            </button>
           </section>
         </div>
       )}
     </main>
-  )
+  );
 }
 
 function AuthPage({ mode, onSwitch, onSubmit, onHome }) {
-  const isSignup = mode === 'signup'
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-  const [busy, setBusy] = useState(false)
+  const isSignup = mode === "signup";
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function submit(event) {
-    event.preventDefault()
-    setError('')
-    setNotice('')
-    setBusy(true)
-    const form = new FormData(event.currentTarget)
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    setBusy(true);
+    const form = new FormData(event.currentTarget);
     try {
-      const payload = Object.fromEntries(form.entries())
+      const payload = Object.fromEntries(form.entries());
       if (isSignup) {
-        const emailDomain = payload.email.trim().toLowerCase().split('@').at(-1)
-        if (emailDomain !== 'dsm.hs.kr' && !emailDomain.endsWith('.dsm.hs.kr')) {
-          throw new Error('대덕소프트웨어마이스터고등학교 학교 이메일을 입력해 주세요.')
+        const emailDomain = payload.email
+          .trim()
+          .toLowerCase()
+          .split("@")
+          .at(-1);
+        if (
+          emailDomain !== "dsm.hs.kr" &&
+          !emailDomain.endsWith(".dsm.hs.kr")
+        ) {
+          throw new Error(
+            "대덕소프트웨어마이스터고등학교 학교 이메일을 입력해 주세요.",
+          );
         }
         if (payload.password !== payload.passwordConfirm) {
-          throw new Error('비밀번호와 비밀번호 확인이 일치하지 않아요.')
+          throw new Error("비밀번호와 비밀번호 확인이 일치하지 않아요.");
         }
-        if (!/(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*]).{10,}/.test(payload.password)) {
-          throw new Error('비밀번호는 10자 이상이며 대문자, 소문자, 숫자, !@#$%^&* 중 특수기호를 포함해야 해요.')
+        if (
+          !/(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*]).{10,}/.test(
+            payload.password,
+          )
+        ) {
+          throw new Error(
+            "비밀번호는 10자 이상이며 대문자, 소문자, 숫자, !@#$%^&* 중 특수기호를 포함해야 해요.",
+          );
         }
       }
-      const result = await onSubmit(isSignup ? 'signup' : 'login', payload)
-      if (result?.message) setNotice(result.message)
+      const result = await onSubmit(isSignup ? "signup" : "login", payload);
+      if (result?.message) setNotice(result.message);
     } catch (requestError) {
-      setError(requestError.message)
+      setError(requestError.message);
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
@@ -433,28 +705,69 @@ function AuthPage({ mode, onSwitch, onSubmit, onHome }) {
       <section className="auth-brand-panel" aria-labelledby="auth-promise">
         <Brand onHome={onHome} />
         <p className="eyebrow">DSM STUDENT TEAM BUILDING</p>
-        <h1 id="auth-promise">좋은 도전에는,<br /><strong>좋은 팀</strong>이 필요하니까.</h1>
-        <p>대덕소프트웨어마이스터고등학교 학생들과 해커톤 · 공모전 · 프로젝트 팀원을 찾아보세요.</p>
+        <h1 id="auth-promise">
+          좋은 도전에는,
+          <br />
+          <strong>좋은 팀</strong>이 필요하니까.
+        </h1>
+        <p>
+          대덕소프트웨어마이스터고등학교 학생들과 해커톤 · 공모전 · 프로젝트
+          팀원을 찾아보세요.
+        </p>
       </section>
       <form className="auth-form" onSubmit={submit}>
-        <p className="eyebrow">{isSignup ? 'JOIN HAEMA' : 'WELCOME BACK'}</p>
-        <h2>{isSignup ? '새로운 도전을 시작해요.' : '다시 만나서 반가워요.'}</h2>
-        <p>{isSignup ? '학교 이메일로 가입하고 바로 로그인할 수 있어요.' : '학교 이메일로 로그인해 주세요.'}</p>
+        <p className="eyebrow">{isSignup ? "JOIN HAEMA" : "WELCOME BACK"}</p>
+        <h2>
+          {isSignup ? "새로운 도전을 시작해요." : "다시 만나서 반가워요."}
+        </h2>
+        <p>
+          {isSignup
+            ? "학교 이메일로 가입하고 바로 로그인할 수 있어요."
+            : "학교 이메일로 로그인해 주세요."}
+        </p>
         <label>
           이메일
-          <input required name="email" type="email" autoComplete="email" placeholder="name@dsm.hs.kr" />
-          {isSignup && <small className="field-hint">@dsm.hs.kr 학교 이메일을 사용해 주세요.</small>}
+          <input
+            required
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="name@dsm.hs.kr"
+          />
+          {isSignup && (
+            <small className="field-hint">
+              @dsm.hs.kr 학교 이메일을 사용해 주세요.
+            </small>
+          )}
         </label>
         <label>
           비밀번호
-          <input required name="password" type="password" autoComplete={isSignup ? 'new-password' : 'current-password'} minLength={isSignup ? 10 : 1} placeholder="비밀번호를 입력해 주세요" />
-          {isSignup && <small className="field-hint">10자 이상, 대문자·소문자·숫자·특수기호 !@#$%^&amp;* 포함</small>}
+          <input
+            required
+            name="password"
+            type="password"
+            autoComplete={isSignup ? "new-password" : "current-password"}
+            minLength={isSignup ? 10 : 1}
+            placeholder="비밀번호를 입력해 주세요"
+          />
+          {isSignup && (
+            <small className="field-hint">
+              10자 이상, 대문자·소문자·숫자·특수기호 !@#$%^&amp;* 포함
+            </small>
+          )}
         </label>
         {isSignup && (
           <>
             <label>
               비밀번호 확인
-              <input required name="passwordConfirm" type="password" autoComplete="new-password" minLength={10} placeholder="비밀번호를 다시 입력해 주세요" />
+              <input
+                required
+                name="passwordConfirm"
+                type="password"
+                autoComplete="new-password"
+                minLength={10}
+                placeholder="비밀번호를 다시 입력해 주세요"
+              />
             </label>
             <label>
               전공
@@ -462,211 +775,345 @@ function AuthPage({ mode, onSwitch, onSubmit, onHome }) {
             </label>
             <label>
               기술 스택
-              <input name="skills" maxLength="5000" placeholder="예: Java, React, Python (선택)" />
+              <input
+                name="skills"
+                maxLength="5000"
+                placeholder="예: Java, React, Python (선택)"
+              />
             </label>
             <label>
               수상 경력
-              <textarea name="awards" maxLength="5000" placeholder="수상 경력 (선택)" />
+              <textarea
+                name="awards"
+                maxLength="5000"
+                placeholder="수상 경력 (선택)"
+              />
             </label>
           </>
         )}
-        {error && <p className="form-error" role="alert">{error}</p>}
-        {notice && <p className="form-context" role="status">{notice}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        {notice && (
+          <p className="form-context" role="status">
+            {notice}
+          </p>
+        )}
         <button className="button button--primary auth-submit" disabled={busy}>
-          {busy ? '처리 중…' : isSignup ? '회원가입' : '로그인'} <span>→</span>
+          {busy ? "처리 중…" : isSignup ? "회원가입" : "로그인"} <span>→</span>
         </button>
         <p className="auth-switch">
-          {isSignup ? '이미 계정이 있나요?' : '아직 계정이 없나요?'}
-          <button type="button" onClick={onSwitch}>{isSignup ? '로그인' : '회원가입'}</button>
+          {isSignup ? "이미 계정이 있나요?" : "아직 계정이 없나요?"}
+          <button type="button" onClick={onSwitch}>
+            {isSignup ? "로그인" : "회원가입"}
+          </button>
         </p>
       </form>
     </main>
-  )
+  );
 }
 
 export default function App() {
-  const [page, setPage] = useState('login')
-  const [recruitments, setRecruitments] = useState([])
-  const [applications, setApplications] = useState([])
-  const [profile, setProfile] = useState(() => ({ email: readRawStorage('haema-account-email'), major: '', awards: '' }))
-  const [authenticated, setAuthenticated] = useState(() => Boolean(readRawStorage(ACCESS_TOKEN_KEY) && readRawStorage(USER_ID_KEY)))
-  const [loading, setLoading] = useState(false)
-  const [boardError, setBoardError] = useState('')
-  const [selected, setSelected] = useState(null)
-  const [applying, setApplying] = useState(null)
-  const [editingRecruitment, setEditingRecruitment] = useState(null)
-  const userId = readRawStorage(USER_ID_KEY)
-  const accessToken = readRawStorage(ACCESS_TOKEN_KEY)
+  const [page, setPage] = useState("login");
+  const [recruitments, setRecruitments] = useState([]);
+  const [applications, setApplications] = useState([]);
+  const [profile, setProfile] = useState(() => ({
+    email: readRawStorage("haema-account-email"),
+    major: "",
+    awards: "",
+  }));
+  const [authenticated, setAuthenticated] = useState(() =>
+    Boolean(readRawStorage(ACCESS_TOKEN_KEY) && readRawStorage(USER_ID_KEY)),
+  );
+  const [loading, setLoading] = useState(false);
+  const [boardError, setBoardError] = useState("");
+  const [boardRefreshKey, setBoardRefreshKey] = useState(0);
+  const savingRecruitmentRef = useRef(false);
+  const [selected, setSelected] = useState(null);
+  const [applying, setApplying] = useState(null);
+  const [editingRecruitment, setEditingRecruitment] = useState(null);
+  const userId = readRawStorage(USER_ID_KEY);
+  const accessToken = readRawStorage(ACCESS_TOKEN_KEY);
 
   useEffect(() => {
-    if (!authenticated || !accessToken || !userId) return
-    let cancelled = false
-    setLoading(true)
-    setBoardError('')
+    if (!authenticated || !accessToken || !userId) return;
+    let cancelled = false;
+    setLoading(true);
+    setBoardError("");
     Promise.all([
-      apiRequest('/api/common/board?limit=100&offset=0', { token: accessToken }),
+      apiRequest("/api/common/board?limit=100&offset=0", {
+        token: accessToken,
+      }),
       apiRequest(`/api/common/mypage/${userId}`, { token: accessToken }),
-      apiRequest('/api/common/record', { token: accessToken }),
+      apiRequest("/api/common/record", { token: accessToken }),
     ])
       .then(async ([boardData, myPageData, recordData]) => {
-        if (cancelled) return
-        const ownBoardIds = new Set((myPageData.createdBoards ?? []).map((board) => board.id))
+        if (cancelled) return;
+        const ownBoardIds = new Set(
+          (myPageData.createdBoards ?? []).map((board) => board.id),
+        );
         setRecruitments(
-          (boardData.items ?? []).map((board) => ({ ...mapBoard(board), owner: ownBoardIds.has(board.id) ? 'me' : undefined })),
-        )
+          (boardData.items ?? []).map((board) => ({
+            ...mapBoard(board),
+            owner: ownBoardIds.has(board.id) ? "me" : undefined,
+          })),
+        );
         const appliedBoards = (myPageData.appliedBoards ?? []).map((item) => ({
           id: item.applicationId,
           recruitmentId: item.board?.id,
-          title: item.board?.title ?? '삭제된 공고',
+          title: item.board?.title ?? "삭제된 공고",
           status: item.status,
           statusLabel: item.statusLabel,
-          introduction: '',
-          applicantId: 'me',
-        }))
+          introduction: "",
+          applicantId: "me",
+        }));
         const receivedResults = await Promise.all(
           [...ownBoardIds].map((boardId) =>
-            apiRequest(`/api/host/app/list?boardId=${encodeURIComponent(boardId)}&limit=100&offset=0`, { token: accessToken }),
+            apiRequest(
+              `/api/host/app/list?boardId=${encodeURIComponent(boardId)}&limit=100&offset=0`,
+              { token: accessToken },
+            ),
           ),
-        )
-        const receivedApplications = receivedResults.flatMap((result) => result.items ?? []).map((item) => ({
-          id: item.id,
-          recruitmentId: item.boardId,
-          status: item.status,
-          statusLabel: item.statusLabel,
-          introduction: item.content,
-        }))
-        setApplications([...appliedBoards, ...receivedApplications])
+        );
+        const receivedApplications = receivedResults
+          .flatMap((result) => result.items ?? [])
+          .map((item) => ({
+            id: item.id,
+            recruitmentId: item.boardId,
+            status: item.status,
+            statusLabel: item.statusLabel,
+            introduction: item.content,
+          }));
+        setApplications([...appliedBoards, ...receivedApplications]);
         setProfile((current) => ({
           ...current,
-          major: recordData.record?.major ?? '',
-          awards: recordData.record?.awards ?? '',
-        }))
+          major: recordData.record?.major ?? "",
+          awards: recordData.record?.awards ?? "",
+        }));
       })
       .catch((error) => {
-        if (cancelled) return
-        setBoardError(error.message)
+        if (cancelled) return;
+        setBoardError(error.message);
         if (/인증|로그인|token/i.test(error.message)) {
-          clearAuthStorage()
-          setAuthenticated(false)
+          clearAuthStorage();
+          setAuthenticated(false);
         }
       })
       .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
+        if (!cancelled) setLoading(false);
+      });
     return () => {
-      cancelled = true
-    }
-  }, [authenticated, accessToken, userId])
+      cancelled = true;
+    };
+  }, [authenticated, accessToken, userId, boardRefreshKey]);
 
   async function saveRecruitment(form) {
-    const payload = {
-      eventName: form.organizer,
-      title: form.title,
-      sourceUrl: form.url,
-      recruitingContent: form.content,
-      recruitmentCount: Number(form.people),
-      contactEmail: form.contact,
-      deadline: form.deadline,
+    if (savingRecruitmentRef.current) return;
+    savingRecruitmentRef.current = true;
+    try {
+      const payload = {
+        eventName: form.organizer,
+        title: form.title,
+        sourceUrl: form.url,
+        recruitingContent: form.content,
+        recruitmentCount: Number(form.people),
+        contactEmail: form.contact,
+        deadline: form.deadline,
+      };
+      if (editingRecruitment) {
+        await apiRequest(`/api/host/board/${editingRecruitment.id}`, {
+          method: "PATCH",
+          token: accessToken,
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await apiRequest("/api/host/board", {
+          method: "POST",
+          token: accessToken,
+          body: JSON.stringify(payload),
+        });
+      }
+      setEditingRecruitment(null);
+      setPage("board");
+      try {
+        const [boardData, myPageData] = await Promise.all([
+          apiRequest("/api/common/board?limit=100&offset=0", {
+            token: accessToken,
+          }),
+          apiRequest(`/api/common/mypage/${userId}`, { token: accessToken }),
+        ]);
+        const ownBoardIds = new Set(
+          (myPageData.createdBoards ?? []).map((board) => board.id),
+        );
+        setRecruitments(
+          (boardData.items ?? []).map((board) => ({
+            ...mapBoard(board),
+            owner: ownBoardIds.has(board.id) ? "me" : undefined,
+          })),
+        );
+        setBoardError("");
+      } catch (refreshError) {
+        setBoardError(
+          `저장은 완료됐지만 목록을 갱신하지 못했습니다. 중복 등록하지 말고 해마 로고를 눌러 다시 불러오세요. (${refreshError.message})`,
+        );
+      }
+    } finally {
+      savingRecruitmentRef.current = false;
     }
-    if (editingRecruitment) {
-      await apiRequest(`/api/host/board/${editingRecruitment.id}`, { method: 'PATCH', token: accessToken, body: JSON.stringify(payload) })
-    } else {
-      await apiRequest('/api/host/board', { method: 'POST', token: accessToken, body: JSON.stringify(payload) })
-    }
-    const [boardData, myPageData] = await Promise.all([
-      apiRequest('/api/common/board?limit=100&offset=0', { token: accessToken }),
-      apiRequest(`/api/common/mypage/${userId}`, { token: accessToken }),
-    ])
-    const ownBoardIds = new Set((myPageData.createdBoards ?? []).map((board) => board.id))
-    setRecruitments(
-      (boardData.items ?? []).map((board) => ({ ...mapBoard(board), owner: ownBoardIds.has(board.id) ? 'me' : undefined })),
-    )
-    setEditingRecruitment(null)
-    setPage('board')
   }
 
   function startNewRecruitment() {
-    setEditingRecruitment(null)
-    setPage('create')
+    setEditingRecruitment(null);
+    setPage("create");
   }
 
   function startEditingRecruitment(recruitment) {
-    setSelected(null)
-    setEditingRecruitment(recruitment)
-    setPage('create')
+    setSelected(null);
+    setEditingRecruitment(recruitment);
+    setPage("create");
   }
 
   async function submitApplication(form) {
-    await apiRequest(`/api/app/record/${applying.id}`, { method: 'POST', token: accessToken, body: JSON.stringify({ content: form.content }) })
-    setApplying(null)
-    const myPageData = await apiRequest(`/api/common/mypage/${userId}`, { token: accessToken })
+    await apiRequest(`/api/app/record/${applying.id}`, {
+      method: "POST",
+      token: accessToken,
+      body: JSON.stringify({ content: form.content }),
+    });
+    setApplying(null);
+    const myPageData = await apiRequest(`/api/common/mypage/${userId}`, {
+      token: accessToken,
+    });
     setApplications((current) => [
-      ...current.filter((item) => item.applicantId !== 'me'),
+      ...current.filter((item) => item.applicantId !== "me"),
       ...(myPageData.appliedBoards ?? []).map((item) => ({
         id: item.applicationId,
         recruitmentId: item.board?.id,
-        title: item.board?.title ?? '삭제된 공고',
+        title: item.board?.title ?? "삭제된 공고",
         status: item.status,
         statusLabel: item.statusLabel,
-        introduction: '',
-        applicantId: 'me',
+        introduction: "",
+        applicantId: "me",
       })),
-    ])
+    ]);
   }
 
   async function deleteRecruitment(id) {
-    await apiRequest(`/api/host/board/${id}`, { method: 'DELETE', token: accessToken })
-    setRecruitments((items) => items.filter((item) => item.id !== id))
+    await apiRequest(`/api/host/board/${id}`, {
+      method: "DELETE",
+      token: accessToken,
+    });
+    setRecruitments((items) => items.filter((item) => item.id !== id));
   }
 
   async function decideApplication(id, status) {
-    await apiRequest(`/api/host/app/${id}`, { method: 'PATCH', token: accessToken, body: JSON.stringify({ status }) })
-    setApplications((items) => items.map((item) => item.id === id ? { ...item, status, statusLabel: getApplicationStatusLabel(status) } : item))
+    await apiRequest(`/api/host/app/${id}`, {
+      method: "PATCH",
+      token: accessToken,
+      body: JSON.stringify({ status }),
+    });
+    setApplications((items) =>
+      items.map((item) =>
+        item.id === id
+          ? { ...item, status, statusLabel: getApplicationStatusLabel(status) }
+          : item,
+      ),
+    );
   }
 
   function logOut() {
-    clearAuthStorage()
-    setAuthenticated(false)
-    setRecruitments([])
-    setApplications([])
-    setProfile({ email: '', major: '', awards: '' })
-    setPage('login')
+    clearAuthStorage();
+    setAuthenticated(false);
+    setRecruitments([]);
+    setApplications([]);
+    setProfile({ email: "", major: "", awards: "" });
+    setPage("login");
   }
 
   async function withdrawAccount() {
-    await apiRequest('/api/common/account', { method: 'DELETE', token: accessToken })
-    logOut()
+    await apiRequest("/api/common/account", {
+      method: "DELETE",
+      token: accessToken,
+    });
+    logOut();
   }
 
   async function handleAuth(mode, values) {
-    if (mode === 'signup') {
-      return apiRequest('/api/common/sign-up', { method: 'POST', body: JSON.stringify(values) })
+    if (mode === "signup") {
+      return apiRequest("/api/common/sign-up", {
+        method: "POST",
+        body: JSON.stringify(values),
+      });
     }
-    const result = await apiRequest('/api/common/log-in', { method: 'POST', body: JSON.stringify(values) })
-    window.localStorage.setItem(ACCESS_TOKEN_KEY, result.accessToken)
-    window.localStorage.setItem(USER_ID_KEY, result.userId)
-    window.localStorage.setItem('haema-account-email', values.email)
-    setProfile((current) => ({ ...current, email: values.email }))
-    setAuthenticated(true)
-    setPage('board')
-    return result
+    const result = await apiRequest("/api/common/log-in", {
+      method: "POST",
+      body: JSON.stringify(values),
+    });
+    window.localStorage.setItem(ACCESS_TOKEN_KEY, result.accessToken);
+    window.localStorage.setItem(USER_ID_KEY, result.userId);
+    window.localStorage.setItem("haema-account-email", values.email);
+    setProfile((current) => ({ ...current, email: values.email }));
+    setAuthenticated(true);
+    setPage("board");
+    return result;
+  }
+
+  function navigateTo(nextPage) {
+    if ((nextPage === "mypage" || nextPage === "create") && !authenticated) {
+      setPage("login");
+      return;
+    }
+    if (nextPage === "board") {
+      setBoardError("");
+      setBoardRefreshKey((key) => key + 1);
+    }
+    if (nextPage !== "create") setEditingRecruitment(null);
+    setPage(nextPage);
   }
 
   async function saveProfile(nextProfile, shouldSave = true) {
-    setProfile(nextProfile)
-    if (!shouldSave) return
-    const result = await apiRequest(`/api/common/record/${userId}`, { method: 'PATCH', token: accessToken, body: JSON.stringify({ major: nextProfile.major, awards: nextProfile.awards }) })
-    setProfile((current) => ({ ...current, major: result.record.major, awards: result.record.awards }))
+    setProfile(nextProfile);
+    if (!shouldSave) return;
+    const result = await apiRequest(`/api/common/record/${userId}`, {
+      method: "PATCH",
+      token: accessToken,
+      body: JSON.stringify({
+        major: nextProfile.major,
+        awards: nextProfile.awards,
+      }),
+    });
+    setProfile((current) => ({
+      ...current,
+      major: result.record.major,
+      awards: result.record.awards,
+    }));
   }
 
   return (
     <>
-      {page !== 'login' && page !== 'signup' && (
-        <Header page={page} onNavigate={(nextPage) => { if ((nextPage === 'mypage' || nextPage === 'create') && !authenticated) { setPage('login'); return } if (nextPage !== 'create') setEditingRecruitment(null); setPage(nextPage) }} />
+      {page !== "login" && page !== "signup" && (
+        <Header page={page} onNavigate={navigateTo} />
       )}
-      {page === 'board' && <BoardPage recruitments={recruitments} onCreate={startNewRecruitment} onOpen={setSelected} onLogin={() => setPage('login')} loading={loading} error={boardError} authenticated={authenticated} />}
-      {page === 'create' && <CreatePage initialRecruitment={editingRecruitment} onSave={saveRecruitment} onCancel={() => { setPage(editingRecruitment ? 'mypage' : 'board'); setEditingRecruitment(null) }} />}
-      {page === 'mypage' && authenticated && (
+      {page === "board" && (
+        <BoardPage
+          recruitments={recruitments}
+          onCreate={startNewRecruitment}
+          onOpen={setSelected}
+          onLogin={() => setPage("login")}
+          loading={loading}
+          error={boardError}
+          authenticated={authenticated}
+        />
+      )}
+      {page === "create" && (
+        <CreatePage
+          initialRecruitment={editingRecruitment}
+          onSave={saveRecruitment}
+          onCancel={() => navigateTo(editingRecruitment ? "mypage" : "board")}
+        />
+      )}
+      {page === "mypage" && authenticated && (
         <MyPage
           recruitments={recruitments.filter((item) => item.owner)}
           applications={applications}
@@ -680,12 +1127,31 @@ export default function App() {
           onWithdraw={withdrawAccount}
         />
       )}
-      {(page === 'login' || page === 'signup') && (
-        <AuthPage mode={page} onSwitch={() => setPage(page === 'login' ? 'signup' : 'login')} onSubmit={handleAuth} onHome={() => setPage(authenticated ? 'board' : 'login')} />
+      {(page === "login" || page === "signup") && (
+        <AuthPage
+          mode={page}
+          onSwitch={() => setPage(page === "login" ? "signup" : "login")}
+          onSubmit={handleAuth}
+          onHome={() => navigateTo("board")}
+        />
       )}
-      <Footer onNavigate={setPage} />
-      <RecruitmentModal recruitment={selected} isOwner={selected?.owner === 'me'} onClose={() => setSelected(null)} onApply={(item) => { if (item.owner !== 'me') { setSelected(null); setApplying(item) } }} />
-      <ApplyModal recruitment={applying} onClose={() => setApplying(null)} onSubmit={submitApplication} />
+      <Footer onNavigate={navigateTo} />
+      <RecruitmentModal
+        recruitment={selected}
+        isOwner={selected?.owner === "me"}
+        onClose={() => setSelected(null)}
+        onApply={(item) => {
+          if (item.owner !== "me") {
+            setSelected(null);
+            setApplying(item);
+          }
+        }}
+      />
+      <ApplyModal
+        recruitment={applying}
+        onClose={() => setApplying(null)}
+        onSubmit={submitApplication}
+      />
     </>
-  )
+  );
 }

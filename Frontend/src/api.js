@@ -32,9 +32,21 @@ export async function apiRequest(path, { token, ...options } = {}) {
   return data
 }
 
+function getDaysLeft(deadlineValue) {
+  const dateParts = String(deadlineValue ?? '').match(/^(\d{4})[-/](\d{2})[-/](\d{2})/)
+  if (!dateParts) return 0
+
+  const year = Number(dateParts[1])
+  const month = Number(dateParts[2])
+  const day = Number(dateParts[3])
+  const deadlineDay = Date.UTC(year, month - 1, day)
+  const now = new Date()
+  const todayDay = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.max(0, Math.round((deadlineDay - todayDay) / 86400000))
+}
+
 export function mapBoard(board) {
-  const deadline = new Date(board.deadline)
-  const daysLeft = Math.max(0, Math.ceil((deadline - new Date()) / 86400000))
+  const daysLeft = getDaysLeft(board.deadline)
   return {
     id: board.id,
     deadline: board.deadline,
