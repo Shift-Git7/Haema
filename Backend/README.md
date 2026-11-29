@@ -1,6 +1,6 @@
 # Haema Backend
 
-Node.js + Express backend for Haema. Supabase Auth handles account creation, email confirmation, password sign-in, and access tokens. This backend covers authentication, private profile/record endpoints, authenticated board reads, and account withdrawal. Host board management and application review are implemented. Applicant submission APIs remain a separate scope.
+Node.js + Express backend for Haema. Supabase Auth handles account creation, password sign-in, and access tokens. This backend covers authentication, private profile/record endpoints, authenticated board reads, and account withdrawal. Host board management and application review are implemented. Applicant submission APIs remain a separate scope.
 
 ## Requirements
 
@@ -13,11 +13,10 @@ Node.js + Express backend for Haema. Supabase Auth handles account creation, ema
 1. Create a project in Supabase and save its database password.
 2. In Project Settings > API, copy the Project URL and the publishable key (or legacy anon key). Put them in `.env` as `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
 3. Copy `.env.example` to `.env` and set `SUPABASE_SERVICE_ROLE_KEY`. Board reads and My Page activity queries use this server-only secret; never send it to the frontend.
-4. In Authentication settings, enable email signups and turn on **Confirm email**.
-5. In Authentication > URL Configuration, configure the frontend Site URL and allowed Redirect URLs. If using a custom confirmation destination, set `EMAIL_REDIRECT_URL` to that URL and allow it in Supabase.
-6. Open SQL Editor and run all files in `supabase/migrations` in timestamp order. If the two existing migrations are already applied, run only `202611270001_host_management.sql`.
-7. For real user delivery, configure custom SMTP in Supabase Auth. Built-in email delivery may be rate-limited.
-8. Install and run:
+4. In Authentication settings, enable email signups and turn off **Confirm email** so users can log in immediately after signing up.
+5. Open SQL Editor and run all files in `supabase/migrations` in timestamp order. If the two existing migrations are already applied, run only `202611270001_host_management.sql`.
+6. Configure SMTP only if you want recruitment decision result emails from the backend worker.
+7. Install and run:
 
 ```powershell
 npm install
@@ -40,7 +39,7 @@ The API listens at `http://localhost:3000`. Set `CORS_ORIGINS` to the exact fron
 }
 ```
 
-`major` and `awards` are optional strings (each up to 5,000 characters) and default to an empty string. Password must be at least 10 characters and contain an English uppercase letter, lowercase letter, digit, and one of `!@#$%^&*`. Password confirmation is checked and never stored. Only `dsm.hs.kr` or a subdomain ending in `.dsm.hs.kr` is accepted. Successful signup sends a confirmation email and does not issue a token until the user confirms the email.
+`major` and `awards` are optional strings (each up to 5,000 characters) and default to an empty string. Password must be at least 10 characters and contain an English uppercase letter, lowercase letter, digit, and one of `!@#$%^&*`. Password confirmation is checked and never stored. Only `dsm.hs.kr` or a subdomain ending in `.dsm.hs.kr` is accepted. Successful signup creates the account without email confirmation. The endpoint does not issue an access token; the user signs in afterward. Keep **Confirm email** turned off in Supabase.
 
 ### Log in — `POST /common/log-in`
 
@@ -87,7 +86,7 @@ This backend does not use Sequelize. Supabase Auth and `supabase-js` cover the c
 
 ## My Page activity response
 
-`GET /common/mypage/:id` now returns `profile`, `createdBoards`, and `appliedBoards`. The requested ID must match the verified access-token user. Each applied board includes the application status (`pending`, `accepted`, or `rejected`) and its Korean display label. Lists are empty until board and application records exist.
+`GET /common/mypage/:id` now returns `profile`, `createdBoards`, and `appliedBoards`. The requested ID must match the authenticated access-token user. Each applied board includes the application status (`pending`, `accepted`, or `rejected`) and its Korean display label. Lists are empty until board and application records exist.
 
 The board/application migration creates read models for these lists. Host board creation and application review are now available under `/host`. Application submission remains a separate scope.
 
@@ -104,3 +103,5 @@ See [모집자 API 문서](docs/host-api.md) for request/response examples, migr
 All host operations use the existing bearer-token authentication and the server-only service-role client. Owner IDs come from the verified token. Application decisions and capacity changes use service-only SQL functions with ownership checks and board row locks. The new migration does not replace the existing board, application or profile tables.
 
 Result notification emails are queued transactionally. Configure SMTP and schedule `npm run worker` separately; the API process does not send them automatically. Live Supabase/SMTP integration still needs project credentials.
+
+

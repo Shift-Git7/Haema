@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { config } from '../config.js';
 import { getPasswordPolicyErrors } from '../lib/passwordPolicy.js';
 import { supabase } from '../lib/supabase.js';
 
@@ -50,9 +49,11 @@ authRouter.post('/sign-up', async (req, res, next) => {
       return res.status(400).json({ error: '비밀번호 조건을 확인해 주세요.', details: passwordErrors });
     }
 
-    const options = { data: { major, awards } };
-    if (config.emailRedirectUrl) options.emailRedirectTo = config.emailRedirectUrl;
-    const { data, error } = await supabase.auth.signUp({ email, password, options });
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { major, awards } },
+    });
     if (error) {
       // 계정 존재 여부가 노출되지 않도록 동일한 오류 메시지를 반환합니다.
       console.warn('Supabase signup error:', error.code ?? 'unknown');
@@ -60,9 +61,7 @@ authRouter.post('/sign-up', async (req, res, next) => {
     }
 
     return res.status(201).json({
-      message: '인증 메일을 보냈습니다. 이메일의 링크를 눌러 가입을 완료해 주세요.',
-      emailConfirmationRequired: true,
-      confirmationPending: !data.session,
+      message: '회원가입이 완료되었습니다. 로그인해 주세요.',
     });
   } catch (error) {
     return next(error);
@@ -79,7 +78,7 @@ authRouter.post('/log-in', async (req, res, next) => {
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error || !data.session || !data.user) {
-      return res.status(401).json({ error: '이메일 또는 비밀번호를 확인해 주세요. 이메일 인증이 완료되지 않았을 수도 있습니다.' });
+      return res.status(401).json({ error: '이메일 또는 비밀번호를 확인해 주세요.' });
     }
 
     return res.status(200).json({
@@ -92,3 +91,7 @@ authRouter.post('/log-in', async (req, res, next) => {
     return next(error);
   }
 });
+
+
+
+

@@ -223,7 +223,7 @@ function AuthPage({ mode, onSwitch, onSubmit, onHome }) {
       <form className="auth-form" onSubmit={submit}>
         <p className="eyebrow">{isSignup ? 'JOIN HAEMA' : 'WELCOME BACK'}</p>
         <h2>{isSignup ? '새로운 도전을 시작해요.' : '다시 만나서 반가워요.'}</h2>
-        <p>{isSignup ? 'dsm.hs.kr 학교 이메일로 가입하고 인증 메일을 확인해 주세요.' : '학교 이메일로 로그인해 주세요.'}</p>
+        <p>{isSignup ? '학교 이메일로 가입하고 바로 로그인할 수 있어요.' : '학교 이메일로 로그인해 주세요.'}</p>
         <label>이메일
           <input required name="email" type="email" autoComplete="email" placeholder="name@dsm.hs.kr" />
           {isSignup && <small className="field-hint">@dsm.hs.kr 학교 이메일을 사용해 주세요.</small>}
@@ -405,3 +405,4 @@ export default function App() {
     <ApplyModal recruitment={applying} onClose={() => setApplying(null)} onSubmit={submitApplication} />
   </>
 }
+

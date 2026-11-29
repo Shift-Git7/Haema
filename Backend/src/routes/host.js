@@ -19,7 +19,7 @@ export function createHostRouter({authenticate = requireAuth, createAdmin = crea
   router.use((req,res,next) => {res.set('Cache-Control','no-store');next();});
   router.use(authenticate);
   router.use((req,res,next) => {
-    if (!req.authUser.email_confirmed_at || req.authUser.is_anonymous) throw new HttpError(403,'EMAIL_UNVERIFIED','이메일 인증이 필요합니다.');
+    if (req.authUser.is_anonymous) throw new HttpError(403,'REGISTERED_USER_REQUIRED','회원 계정으로 로그인해 주세요.');
     req.hostDb = createAdmin();
     if (!req.hostDb) throw new HttpError(503,'DATABASE_UNAVAILABLE','서버의 Supabase service-role 설정이 필요합니다.');
     next();
@@ -83,3 +83,4 @@ export function createHostRouter({authenticate = requireAuth, createAdmin = crea
   return router;
 }
 export const hostRouter = createHostRouter();
+

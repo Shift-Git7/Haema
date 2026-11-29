@@ -8,7 +8,7 @@ const { createHostRouter } = await import('../src/routes/host.js');
 const owner = '10000000-0000-4000-8000-000000000001';
 const id = '10000000-0000-4000-8000-000000000002';
 const input = {eventName:'해커톤',deadline:'2026-12-20',sourceUrl:'https://example.com',title:'모집',recruitingContent:'팀원 모집',recruitmentCount:2,contactEmail:'host@test.com'};
-function fixture({missing=false,dbError=null,verified=true,admin=true}={}) {
+function fixture({missing=false,dbError=null,isAnonymous=false,admin=true}={}) {
   const calls=[];
   const row={id,owner_id:owner,event_name:input.eventName,deadline:input.deadline,source_url:input.sourceUrl,title:input.title,recruiting_content:input.recruitingContent,recruitment_count:2,contact_email:input.contactEmail,board_id:id,content:'지원',status:'pending'};
   const db={
@@ -28,15 +28,15 @@ function fixture({missing=false,dbError=null,verified=true,admin=true}={}) {
   const app=express();app.use(express.json({limit:'32kb'}));
   app.use('/host',createHostRouter({createAdmin:()=>admin?db:null,authenticate(req,res,next) {
     if(req.get('authorization')!=='Bearer test') return res.status(401).json({error:'로그인 필요'});
-    req.authUser={id:owner,email_confirmed_at:verified?'2026-01-01':null};next();
+    req.authUser={id:owner,is_anonymous:isAnonymous};next();
   }}));
   const auth=(method,path)=>request(app)[method](path).set('Authorization','Bearer test');
   return {app,auth,calls};
 }
-test('all host routes require login; unconfirmed user and missing admin config are blocked',async()=>{
+test('all host routes require login; anonymous users and missing admin config are blocked',async()=>{
   const {app}=fixture();
   for(const [method,path] of [['get','/host/board'],['post','/host/board'],['get',`/host/board/${id}`],['patch',`/host/board/${id}`],['delete',`/host/board/${id}`],['get',`/host/app/list?boardId=${id}`],['get',`/host/app/${id}`],['patch',`/host/app/${id}`]]) await request(app)[method](path).expect(401);
-  await fixture({verified:false}).auth('get','/host/board').expect(403);
+  await fixture({isAnonymous:true}).auth('get','/host/board').expect(403);
   await fixture({admin:false}).auth('get','/host/board').expect(503);
 });
 test('create uses existing camelCase contract and server-controlled owner; rejects invalid input',async()=>{
@@ -89,3 +89,5 @@ test('application list verifies board ownership and detail filters joined owner 
   const unavailable=await fixture({dbError:{code:'UNKNOWN',message:'secret'}}).auth('get','/host/board').expect(503);
   assert.equal(JSON.stringify(unavailable.body).includes('secret'),false);
 });
+
+
