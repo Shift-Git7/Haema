@@ -144,13 +144,13 @@ after(async () => {
 });
 
 test('rejects non-school addresses and passwords that do not meet policy', async () => {
-  const wrongDomain = await fetch(`${apiUrl}/common/sign-up`, {
+  const wrongDomain = await fetch(`${apiUrl}/api/common/sign-up`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: 'student@notdsm.hs.kr', password: 'Example!234', passwordConfirm: 'Example!234' }),
   });
   assert.equal(wrongDomain.status, 400);
 
-  const weakPassword = await fetch(`${apiUrl}/common/sign-up`, {
+  const weakPassword = await fetch(`${apiUrl}/api/common/sign-up`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: 'student@dsm.hs.kr', password: 'example1234', passwordConfirm: 'example1234' }),
   });
@@ -159,7 +159,7 @@ test('rejects non-school addresses and passwords that do not meet policy', async
 });
 
 test('signs up school email without email confirmation and sends profile metadata', async () => {
-  const response = await fetch(`${apiUrl}/common/sign-up`, {
+  const response = await fetch(`${apiUrl}/api/common/sign-up`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: ' Student@DSM.HS.KR ', password: 'Example!234', passwordConfirm: 'Example!234', major: '컴퓨터공학', awards: '해커톤 우수상' }),
   });
@@ -174,7 +174,7 @@ test('signs up school email without email confirmation and sends profile metadat
 });
 
 test('login returns access token only', async () => {
-  const response = await fetch(`${apiUrl}/common/log-in`, {
+  const response = await fetch(`${apiUrl}/api/common/log-in`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: user.email, password: 'Example!234' }),
   });
@@ -187,9 +187,9 @@ test('login returns access token only', async () => {
 });
 
 test('requires login to read board list and hides author identity', async () => {
-  const anonymousResponse = await fetch(`${apiUrl}/common/board?limit=5&offset=10`);
+  const anonymousResponse = await fetch(`${apiUrl}/api/common/board?limit=5&offset=10`);
   assert.equal(anonymousResponse.status, 401);
-  const response = await fetch(`${apiUrl}/common/board?limit=5&offset=10`, { headers: { authorization: 'Bearer mock-access-token' } });
+  const response = await fetch(`${apiUrl}/api/common/board?limit=5&offset=10`, { headers: { authorization: 'Bearer mock-access-token' } });
   assert.equal(response.status, 200);
   const payload = await response.json();
   assert.deepEqual(payload.pagination, { limit: 5, offset: 10 });
@@ -205,23 +205,23 @@ test('requires login to read board list and hides author identity', async () => 
 });
 
 test('requires login to read board detail and rejects malformed board IDs', async () => {
-  const anonymousResponse = await fetch(`${apiUrl}/common/board/${boardId}`);
+  const anonymousResponse = await fetch(`${apiUrl}/api/common/board/${boardId}`);
   assert.equal(anonymousResponse.status, 401);
   const headers = { authorization: 'Bearer mock-access-token' };
-  const response = await fetch(`${apiUrl}/common/board/${boardId}`, { headers });
+  const response = await fetch(`${apiUrl}/api/common/board/${boardId}`, { headers });
   assert.equal(response.status, 200);
   const payload = await response.json();
   assert.equal(payload.board.title, '프론트엔드 팀원 모집');
   assert.equal(payload.board.sourceUrl, 'https://example.com/event');
   assert.equal('owner_id' in payload.board, false);
 
-  const invalidId = await fetch(`${apiUrl}/common/board/not-a-uuid`, { headers });
+  const invalidId = await fetch(`${apiUrl}/api/common/board/not-a-uuid`, { headers });
   assert.equal(invalidId.status, 400);
 });
 
 test('returns private my page activity only to the matching authenticated user', async () => {
   const headers = { authorization: 'Bearer mock-access-token' };
-  const response = await fetch(`${apiUrl}/common/mypage/${userId}`, { headers });
+  const response = await fetch(`${apiUrl}/api/common/mypage/${userId}`, { headers });
   assert.equal(response.status, 200);
   const payload = await response.json();
   assert.equal(payload.profile.major, '컴퓨터공학');
@@ -232,19 +232,19 @@ test('returns private my page activity only to the matching authenticated user',
   assert.equal(lastBoardQuery.get('owner_id'), `eq.${userId}`);
   assert.equal(lastApplicationQuery.get('applicant_id'), `eq.${userId}`);
 
-  const foreignPage = await fetch(`${apiUrl}/common/mypage/22222222-2222-4222-8222-222222222222`, { headers });
+  const foreignPage = await fetch(`${apiUrl}/api/common/mypage/22222222-2222-4222-8222-222222222222`, { headers });
   assert.equal(foreignPage.status, 403);
-  assert.equal((await fetch(`${apiUrl}/common/mypage/${userId}`)).status, 401);
+  assert.equal((await fetch(`${apiUrl}/api/common/mypage/${userId}`)).status, 401);
 });
 
 test('protects record routes and only changes profile fields', async () => {
-  assert.equal((await fetch(`${apiUrl}/common/record`)).status, 401);
+  assert.equal((await fetch(`${apiUrl}/api/common/record`)).status, 401);
   const headers = { authorization: 'Bearer mock-access-token' };
-  const record = await fetch(`${apiUrl}/common/record`, { headers });
+  const record = await fetch(`${apiUrl}/api/common/record`, { headers });
   assert.equal(record.status, 200);
   assert.deepEqual(await record.json(), { record: { major: '컴퓨터공학', awards: '해커톤 우수상' } });
 
-  const update = await fetch(`${apiUrl}/common/record/${userId}`, {
+  const update = await fetch(`${apiUrl}/api/common/record/${userId}`, {
     method: 'PATCH', headers: { ...headers, 'content-type': 'application/json' },
     body: JSON.stringify({ major: '소프트웨어', email: 'attacker@example.com' }),
   });
@@ -253,7 +253,7 @@ test('protects record routes and only changes profile fields', async () => {
 });
 
 test('withdraws the authenticated account through Supabase admin API', async () => {
-  const response = await fetch(`${apiUrl}/common/account`, {
+  const response = await fetch(`${apiUrl}/api/common/account`, {
     method: 'DELETE', headers: { authorization: 'Bearer mock-access-token' },
   });
   assert.equal(response.status, 204);

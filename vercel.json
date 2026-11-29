@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
+      "root": "Backend",
+      "runtime": "nodejs18.x",
+      "entrypoint": "src/server.js",
+      "buildCommand": "npm install",
+      "devCommand": "npm run dev"
+    },
+    "frontend": {
+      "root": "Frontend",
+      "buildCommand": "npm install && npm run build",
+      "devCommand": "npm run dev",
+      "outputDirectory": "dist"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}

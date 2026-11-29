@@ -13,16 +13,16 @@ app.disable('x-powered-by');
 app.use(cors({ origin: config.corsOrigins }));
 app.use(express.json({ limit: '32kb' }));
 
-app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
-app.use('/common', authRouter);
+app.get('/api/health', (_req, res) => res.status(200).json({ status: 'ok' }));
 // 게시판 조회도 로그인한 사용자만 이용할 수 있습니다.
-app.use('/common', boardRouter);
-app.use('/common', accountRouter);
-app.use('/common', profileRouter);
+app.use('/api/common', authRouter);
+app.use('/api/common', boardRouter);
+app.use('/api/common', accountRouter);
+app.use('/api/common', profileRouter);
 // 호스트(모집자) 전용 엔드포인트
-app.use('/host', hostRouter);
+app.use('/api/host', hostRouter);
 // 지원자 전용 지원/상태/취소 엔드포인트
-app.use('/app', applicationRouter);
+app.use('/api/app', applicationRouter);
 
 app.use((err, _req, res, _next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: '올바른 JSON이 필요합니다.' });
