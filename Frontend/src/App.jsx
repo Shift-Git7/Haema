@@ -1091,7 +1091,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <div className="app-shell">
       {page !== "login" && page !== "signup" && (
         <Header page={page} onNavigate={navigateTo} />
       )}
@@ -1152,6 +1152,6 @@ export default function App() {
         onClose={() => setApplying(null)}
         onSubmit={submitApplication}
       />
-    </>
+    </div>
   );
 }
