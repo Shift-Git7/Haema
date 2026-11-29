@@ -9,6 +9,7 @@ import { hostRouter } from './routes/host.js';
 import { applicationRouter } from './routes/application.js';
 
 export const app = express();
+export default app;
 app.disable('x-powered-by');
 app.use(cors({ origin: config.corsOrigins }));
 app.use(express.json({ limit: '32kb' }));
