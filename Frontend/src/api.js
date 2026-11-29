@@ -1,6 +1,6 @@
 import { categoryClassName } from './data/recruitments.js'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
+const API_BASE_URL = __API_BASE_URL__
 const ACCESS_TOKEN_KEY = 'haema-access-token'
 const USER_ID_KEY = 'haema-user-id'
 
