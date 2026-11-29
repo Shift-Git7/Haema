@@ -7,12 +7,30 @@ applicationRouter.use(requireAuth);
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function admin() {
-  const adminClient = createAdminClient();
-  if (!adminClient) {
-    throw new Error('서비스 역할 키가 설정되어 있지 않습니다.');
-  }
-  return adminClient;
+const statusLabel = { pending: '검토 중', accepted: '합격', rejected: '탈락' };
+
+function toApplication(row) {
+  const board = row.boards ?? row.board ?? null;
+  return {
+    id: row.id,
+    boardId: row.board_id,
+    content: row.content,
+    status: row.status,
+    statusLabel: statusLabel[row.status] ?? row.status,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    board: board ? {
+      id: board.id,
+      eventName: board.event_name,
+      deadline: board.deadline,
+      sourceUrl: board.source_url,
+      title: board.title,
+      recruitingContent: board.recruiting_content,
+      recruitmentCount: board.recruitment_count,
+      contactEmail: board.contact_email,
+      createdAt: board.created_at,
+    } : null,
+  };
 }
 
 // POST /app/record/:boardId - 지원서 작성하여 모집 공고에 지원 (상태: pending)
@@ -29,14 +47,18 @@ applicationRouter.post('/record/:boardId', async (req, res, next) => {
       return res.status(400).json({ error: '지원서 내용을 입력해 주세요.' });
     }
 
-    const supabase = admin();
-    const { data: board, error: boardError } = await supabase
+    const supabase = createAdminClient();
+    if (!supabase) {
+      return res.status(503).json({ error: '서버의 Supabase service-role 설정이 필요합니다.' });
+    }
+
+    const { data: boardData, error: boardError } = await supabase
       .from('boards')
       .select('id')
       .eq('id', boardId)
       .maybeSingle();
     if (boardError) return next(boardError);
-    if (!board) return res.status(404).json({ error: '모집 공고를 찾을 수 없습니다.' });
+    if (!boardData?.data?.[0]) return res.status(404).json({ error: '모집 공고를 찾을 수 없습니다.' });
 
     let record;
     try {
@@ -44,6 +66,9 @@ applicationRouter.post('/record/:boardId', async (req, res, next) => {
         .from('applications')
         .insert({ board_id: boardId, applicant_id: applicantId, content, status: 'pending' })
         .select('id, board_id, applicant_id, content, status, created_at, updated_at');
+      if (error?.code === '23505') {
+        return res.status(409).json({ error: '이미 지원한 공고입니다.' });
+      }
       if (error) return next(error);
       const rows = Array.isArray(data) ? data : (data?.data ?? []);
       record = rows[0] ?? null;
@@ -55,7 +80,7 @@ applicationRouter.post('/record/:boardId', async (req, res, next) => {
     }
 
     if (!record) return res.status(500).json({ error: '지원 내역을 생성하지 못했습니다.' });
-    return res.status(201).json({ application: record });
+    return res.status(201).json({ application: toApplication(record) });
   } catch (error) {
     return next(error);
   }
@@ -65,7 +90,10 @@ applicationRouter.post('/record/:boardId', async (req, res, next) => {
 applicationRouter.get('/record', async (req, res, next) => {
   try {
     const applicantId = req.authUser.id;
-    const supabase = admin();
+    const supabase = createAdminClient();
+    if (!supabase) {
+      return res.status(503).json({ error: '서버의 Supabase service-role 설정이 필요합니다.' });
+    }
     const { data, error } = await supabase
       .from('applications')
       .select('id, board_id, content, status, created_at, updated_at, boards(id, event_name, deadline, source_url, title, recruiting_content, recruitment_count, contact_email)')
@@ -73,7 +101,7 @@ applicationRouter.get('/record', async (req, res, next) => {
       .order('created_at', { ascending: false });
     if (error) return next(error);
     const rows = Array.isArray(data) ? data : (data?.data ?? []);
-    return res.json({ applications: rows });
+    return res.json({ applications: rows.map(toApplication) });
   } catch (error) {
     return next(error);
   }
@@ -87,7 +115,10 @@ applicationRouter.get('/record/state/:boardId', async (req, res, next) => {
     if (!UUID_PATTERN.test(boardId)) {
       return res.status(400).json({ error: '올바른 모집 공고 ID가 아닙니다.' });
     }
-    const supabase = admin();
+    const supabase = createAdminClient();
+    if (!supabase) {
+      return res.status(503).json({ error: '서버의 Supabase service-role 설정이 필요합니다.' });
+    }
     const { data, error } = await supabase
       .from('applications')
       .select('status')
@@ -95,8 +126,8 @@ applicationRouter.get('/record/state/:boardId', async (req, res, next) => {
       .eq('board_id', boardId)
       .maybeSingle();
     if (error) return next(error);
-    if (!data) return res.status(404).json({ error: '지원 내역을 찾을 수 없습니다.' });
-    return res.json({ status: data.status });
+    if (!data?.data?.[0]) return res.status(404).json({ error: '지원 내역을 찾을 수 없습니다.' });
+    return res.json({ status: data.data[0].status, statusLabel: statusLabel[data.data[0].status] });
   } catch (error) {
     return next(error);
   }
@@ -110,7 +141,10 @@ applicationRouter.delete('/record/:boardId', async (req, res, next) => {
     if (!UUID_PATTERN.test(boardId)) {
       return res.status(400).json({ error: '올바른 모집 공고 ID가 아닙니다.' });
     }
-    const supabase = admin();
+    const supabase = createAdminClient();
+    if (!supabase) {
+      return res.status(503).json({ error: '서버의 Supabase service-role 설정이 필요합니다.' });
+    }
     const { error } = await supabase
       .from('applications')
       .delete()
