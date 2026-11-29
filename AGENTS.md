@@ -24,12 +24,13 @@ Haema is a team recruitment service for **대덕소프트웨어마이스터고�
 /Haema
   AGENTS.md
   docs/              # SRD.md, UserFlow.md, SiteMap.md, FSD.md (Korean)
-  .env.example       # VITE_API_BASE_URL=http://localhost:3000
+  .env.example       # Frontend root: API_BASE_URL=http://localhost:3000
+  vercel.json        # Vercel Services config (backend + frontend services)
   Backend/
     package.json     # name: haema-backend, type: module, node >=22
     src/
-      server.js      # app.listen on config.port (default 3000)
-      app.js         # Express app, CORS, JSON limit 32kb, error handler
+      server.js      # Express app, exports default app; listens on config.port when run directly
+      app.js         # Express app, CORS, JSON limit 32kb, error handler, all routes mounted under /api
       config.js      # dotenv, required: SUPABASE_URL, SUPABASE_ANON_KEY
       lib/
         supabase.js  # supabase (anon), createUserClient(token), createAdminClient()
@@ -37,14 +38,14 @@ Haema is a team recruitment service for **대덕소프트웨어마이스터고�
       middleware/
         requireAuth.js     # Bearer token verification via supabase.auth.getUser
       routes/
-        auth.js          # POST /common/sign-up, POST /common/log-in
-        board.js         # GET /common/board, GET /common/board/:id (auth required)
-        profile.js       # GET/PATCH /common/mypage/:id, GET/PATCH /common/record/:id
-        account.js       # DELETE /common/account
-        host.js          # GET/POST /host/board, GET/PATCH/DELETE /host/board/:id,
-                         #   GET /host/app/list, GET/PATCH /host/app/:id
-        application.js   # POST/GET/DELETE /app/record/:boardId,
-                         #   GET /app/record, GET /app/record/state/:boardId
+        auth.js          # POST /api/common/sign-up, POST /api/common/log-in
+        board.js         # GET /api/common/board, GET /api/common/board/:id (auth required)
+        profile.js       # GET/PATCH /api/common/mypage/:id, GET/PATCH /api/common/record/:id
+        account.js       # DELETE /api/common/account
+        host.js          # GET/POST /api/host/board, GET/PATCH/DELETE /api/host/board/:id,
+                         #   GET /api/host/app/list, GET/PATCH /api/host/app/:id
+        application.js   # POST/GET/DELETE /api/app/record/:boardId,
+                         #   GET /api/app/record, GET /api/app/record/state/:boardId
       host/
         errors.js        # HttpError class, checkDb() SQL error mapper
         validation.js    # boardInput(), pagination(), decision(), uuid()
@@ -61,12 +62,12 @@ Haema is a team recruitment service for **대덕소프트웨어마이스터고�
     docs/host-api.md   # Host (recruiter) API details
   Frontend/
     package.json     # name: haema, React 19, Vite
-    vite.config.js   # React plugin only
+    vite.config.js   # React plugin + loadEnv + define (__API_BASE_URL__)
     index.html       # <div id="root">, src/main.jsx
     src/
       main.jsx       # React StrictMode root render
       App.jsx        # Router (pages: login/signup/board/create/mypage), all data fetching
-      api.js         # API_BASE_URL, apiRequest(), mapBoard(), getApplicationStatusLabel(), localStorage helpers
+      api.js         # API_BASE_URL (inlined via vite define), apiRequest(), mapBoard(), getApplicationStatusLabel(), localStorage helpers
       styles.css     # All styling (DM Sans + Noto Sans KR fonts)
       components/
         Header.jsx, Footer.jsx, Brand.jsx
@@ -101,7 +102,9 @@ Haema is a team recruitment service for **대덕소프트웨어마이스터고�
 ### Base URL
 `http://localhost:3000` (backend), `http://localhost:5173` (frontend dev)
 
-### Auth (all under `/common`)
+All backend routes are mounted under the `/api` prefix.
+
+### Auth (all under `/api/common`)
 
 | Method | Path | Body | Response | Notes |
 |--------|------|------|----------|-------|
@@ -112,14 +115,14 @@ Haema is a team recruitment service for **대덕소프트웨어마이스터고�
 | PATCH | `/record/:id` | `{major?, awards?}` | 200 `{record}` | id must match token owner |
 | DELETE | `/account` | — | 204 | Bearer token, deletes Supabase Auth user |
 
-### Board (all under `/common`, auth required)
+### Board (all under `/api/common`, auth required)
 
 | Method | Path | Query | Response |
 |--------|------|-------|----------|
 | GET | `/board` | `?limit=1..100&offset=0..100000` | 200 `{items[], pagination}` |
 | GET | `/board/:id` | — | 200 `{board}` |
 
-### Host / Recruiter (all under `/host`, auth required, service-role DB)
+### Host / Recruiter (all under `/api/host`, auth required, service-role DB)
 
 | Method | Path | Body | Response |
 |--------|------|------|----------|
@@ -134,7 +137,7 @@ Haema is a team recruitment service for **대덕소프트웨어마이스터고�
 
 Board fields: `eventName`(1-200), `deadline`(YYYY-MM-DD), `sourceUrl`(HTTP(S), max 2048), `title`(1-200), `recruitingContent`(1-10000), `recruitmentCount`(1-100), `contactEmail`(max 254).
 
-### Applicant (all under `/app`, auth required)
+### Applicant (all under `/api/app`, auth required)
 
 | Method | Path | Body | Response |
 |--------|------|------|----------|
@@ -156,10 +159,10 @@ Auth state persisted in `localStorage`:
 - `haema-account-email` — email (UI display only, not returned by API)
 
 Key data flow:
-1. On login, fetches `/common/board`, `/common/mypage/:id`, `/common/record`
-2. For owned boards, fetches `/host/app/list?boardId=` for each to get received applications
+1. On login, fetches `/api/common/board`, `/api/common/mypage/:id`, `/api/common/record`
+2. For owned boards, fetches `/api/host/app/list?boardId=` for each to get received applications
 3. `mapBoard()` in `api.js` converts snake_case board to camelCase UI fields (`organizer` = eventName, `people` = recruitmentCount, `contact` = contactEmail)
-4. Application decisions via `PATCH /host/app/:id` with `{status}`
+4. Application decisions via `PATCH /api/host/app/:id` with `{status}`
 
 ## Environment Variables
 
@@ -171,8 +174,8 @@ Key data flow:
 - `PORT` (default 3000)
 - SMTP (for email worker): `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`
 
-**Frontend `.env`**:
-- `VITE_API_BASE_URL` (default `http://localhost:3000`)
+**Frontend `.env`** (not committed; set in Vercel dashboard for production):
+- `API_BASE_URL` (default `http://localhost:3000`) — backend origin, inlined at build time via vite `define`
 
 ## Scripts
 
@@ -196,6 +199,13 @@ Key data flow:
 5. Configure SMTP in `.env` if you want decision result emails.
 6. Backend: `npm install && npm run dev`
 7. Frontend: `npm install && npm run dev`
+
+## Deployment (Vercel)
+
+Two standalone Vercel projects:
+
+- **Frontend project** (`haema-frontend`): connects to repo root, build command `npm install && npm run build` in `Frontend/`. Set `API_BASE_URL` env var to the backend production URL.
+- **Backend project** (`haemabackend`): connects to repo root, build command `npm install` in `Backend/`. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CORS_ORIGINS` (frontend production URL).
 
 ## Key Constraints & Rules
 

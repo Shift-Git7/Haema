@@ -504,9 +504,9 @@ export default function App() {
     setLoading(true)
     setBoardError('')
     Promise.all([
-      apiRequest('/common/board?limit=100&offset=0', { token: accessToken }),
-      apiRequest(`/common/mypage/${userId}`, { token: accessToken }),
-      apiRequest('/common/record', { token: accessToken }),
+      apiRequest('/api/common/board?limit=100&offset=0', { token: accessToken }),
+      apiRequest(`/api/common/mypage/${userId}`, { token: accessToken }),
+      apiRequest('/api/common/record', { token: accessToken }),
     ])
       .then(async ([boardData, myPageData, recordData]) => {
         if (cancelled) return
@@ -525,7 +525,7 @@ export default function App() {
         }))
         const receivedResults = await Promise.all(
           [...ownBoardIds].map((boardId) =>
-            apiRequest(`/host/app/list?boardId=${encodeURIComponent(boardId)}&limit=100&offset=0`, { token: accessToken }),
+            apiRequest(`/api/host/app/list?boardId=${encodeURIComponent(boardId)}&limit=100&offset=0`, { token: accessToken }),
           ),
         )
         const receivedApplications = receivedResults.flatMap((result) => result.items ?? []).map((item) => ({
@@ -569,13 +569,13 @@ export default function App() {
       deadline: form.deadline,
     }
     if (editingRecruitment) {
-      await apiRequest(`/host/board/${editingRecruitment.id}`, { method: 'PATCH', token: accessToken, body: JSON.stringify(payload) })
+      await apiRequest(`/api/host/board/${editingRecruitment.id}`, { method: 'PATCH', token: accessToken, body: JSON.stringify(payload) })
     } else {
-      await apiRequest('/host/board', { method: 'POST', token: accessToken, body: JSON.stringify(payload) })
+      await apiRequest('/api/host/board', { method: 'POST', token: accessToken, body: JSON.stringify(payload) })
     }
     const [boardData, myPageData] = await Promise.all([
-      apiRequest('/common/board?limit=100&offset=0', { token: accessToken }),
-      apiRequest(`/common/mypage/${userId}`, { token: accessToken }),
+      apiRequest('/api/common/board?limit=100&offset=0', { token: accessToken }),
+      apiRequest(`/api/common/mypage/${userId}`, { token: accessToken }),
     ])
     const ownBoardIds = new Set((myPageData.createdBoards ?? []).map((board) => board.id))
     setRecruitments(
@@ -597,9 +597,9 @@ export default function App() {
   }
 
   async function submitApplication(form) {
-    await apiRequest(`/app/record/${applying.id}`, { method: 'POST', token: accessToken, body: JSON.stringify({ content: form.content }) })
+    await apiRequest(`/api/app/record/${applying.id}`, { method: 'POST', token: accessToken, body: JSON.stringify({ content: form.content }) })
     setApplying(null)
-    const myPageData = await apiRequest(`/common/mypage/${userId}`, { token: accessToken })
+    const myPageData = await apiRequest(`/api/common/mypage/${userId}`, { token: accessToken })
     setApplications((current) => [
       ...current.filter((item) => item.applicantId !== 'me'),
       ...(myPageData.appliedBoards ?? []).map((item) => ({
@@ -615,12 +615,12 @@ export default function App() {
   }
 
   async function deleteRecruitment(id) {
-    await apiRequest(`/host/board/${id}`, { method: 'DELETE', token: accessToken })
+    await apiRequest(`/api/host/board/${id}`, { method: 'DELETE', token: accessToken })
     setRecruitments((items) => items.filter((item) => item.id !== id))
   }
 
   async function decideApplication(id, status) {
-    await apiRequest(`/host/app/${id}`, { method: 'PATCH', token: accessToken, body: JSON.stringify({ status }) })
+    await apiRequest(`/api/host/app/${id}`, { method: 'PATCH', token: accessToken, body: JSON.stringify({ status }) })
     setApplications((items) => items.map((item) => item.id === id ? { ...item, status, statusLabel: getApplicationStatusLabel(status) } : item))
   }
 
@@ -634,15 +634,15 @@ export default function App() {
   }
 
   async function withdrawAccount() {
-    await apiRequest('/common/account', { method: 'DELETE', token: accessToken })
+    await apiRequest('/api/common/account', { method: 'DELETE', token: accessToken })
     logOut()
   }
 
   async function handleAuth(mode, values) {
     if (mode === 'signup') {
-      return apiRequest('/common/sign-up', { method: 'POST', body: JSON.stringify(values) })
+      return apiRequest('/api/common/sign-up', { method: 'POST', body: JSON.stringify(values) })
     }
-    const result = await apiRequest('/common/log-in', { method: 'POST', body: JSON.stringify(values) })
+    const result = await apiRequest('/api/common/log-in', { method: 'POST', body: JSON.stringify(values) })
     window.localStorage.setItem(ACCESS_TOKEN_KEY, result.accessToken)
     window.localStorage.setItem(USER_ID_KEY, result.userId)
     window.localStorage.setItem('haema-account-email', values.email)
@@ -655,7 +655,7 @@ export default function App() {
   async function saveProfile(nextProfile, shouldSave = true) {
     setProfile(nextProfile)
     if (!shouldSave) return
-    const result = await apiRequest(`/common/record/${userId}`, { method: 'PATCH', token: accessToken, body: JSON.stringify({ major: nextProfile.major, awards: nextProfile.awards }) })
+    const result = await apiRequest(`/api/common/record/${userId}`, { method: 'PATCH', token: accessToken, body: JSON.stringify({ major: nextProfile.major, awards: nextProfile.awards }) })
     setProfile((current) => ({ ...current, major: result.record.major, awards: result.record.awards }))
   }
 
