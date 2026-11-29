@@ -158,15 +158,16 @@ test('rejects non-school addresses and passwords that do not meet policy', async
   assert.match((await weakPassword.json()).details.join(' '), /대문자/);
 });
 
-test('signs up school email, sends profile metadata, and does not issue a token', async () => {
+test('signs up school email without email confirmation and sends profile metadata', async () => {
   const response = await fetch(`${apiUrl}/common/sign-up`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: ' Student@DSM.HS.KR ', password: 'Example!234', passwordConfirm: 'Example!234', major: '컴퓨터공학', awards: '해커톤 우수상' }),
   });
   assert.equal(response.status, 201);
   const payload = await response.json();
-  assert.equal(payload.emailConfirmationRequired, true);
-  assert.equal(payload.confirmationPending, true);
+  assert.match(payload.message, /회원가입이 완료되었습니다/);
+  assert.equal('emailConfirmationRequired' in payload, false);
+  assert.equal('confirmationPending' in payload, false);
   assert.equal('accessToken' in payload, false);
   assert.equal(lastSignupBody.email, 'student@dsm.hs.kr');
   assert.deepEqual(lastSignupBody.data, { major: '컴퓨터공학', awards: '해커톤 우수상' });
@@ -257,4 +258,6 @@ test('withdraws the authenticated account through Supabase admin API', async () 
   });
   assert.equal(response.status, 204);
 });
+
+
 

@@ -100,7 +100,7 @@ npm run dev
 
 ## 이메일 worker
 
-Supabase Auth의 회원가입 인증 메일과 별도로 SMTP를 사용합니다. `.env`에 `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`을 설정합니다. worker에도 `SUPABASE_SERVICE_ROLE_KEY`가 필요합니다.
+.env에 `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`을 설정합니다. worker에도 `SUPABASE_SERVICE_ROLE_KEY`가 필요합니다.
 
 ```bash
 npm run worker
@@ -131,3 +131,5 @@ npm test
 ```
 
 기존 회원 API 회귀 테스트, 모집자 라우트 테스트, 세 마이그레이션을 함께 적용하는 PostgreSQL(PGlite) 테스트, 이메일 worker 테스트가 포함됩니다. `.env`나 실제 외부 계정 없이 실행하며 로컬 테스트 포트를 사용할 수 있어야 합니다.
+
+
