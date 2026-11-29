@@ -6,17 +6,20 @@ const USER_ID_KEY = 'haema-user-id'
 
 export { API_BASE_URL, ACCESS_TOKEN_KEY, USER_ID_KEY }
 
+// 브라우저 저장소에 접근할 수 없는 환경에서도 기본값을 반환합니다.
 export function readRawStorage(key, fallback = '') {
   if (typeof window === 'undefined') return fallback
   return window.localStorage.getItem(key) || fallback
 }
 
+// 로그아웃이나 회원 탈퇴 후 남아 있는 인증 정보를 모두 지웁니다.
 export function clearAuthStorage() {
   window.localStorage.removeItem(ACCESS_TOKEN_KEY)
   window.localStorage.removeItem(USER_ID_KEY)
   window.localStorage.removeItem('haema-account-email')
 }
 
+// API 요청에 필요한 인증 헤더를 공통으로 붙이고, 응답 오류를 화면에서 쓸 예외로 바꿉니다.
 export async function apiRequest(path, { token, ...options } = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
@@ -41,12 +44,14 @@ function getDaysLeft(deadlineValue) {
   const day = Number(dateParts[3])
   const deadlineDay = Date.UTC(year, month - 1, day)
   const now = new Date()
+  // 날짜만 비교해 시간대 차이 때문에 마감일이 하루 밀리는 문제를 막습니다.
   const todayDay = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
   return Math.max(0, Math.round((deadlineDay - todayDay) / 86400000))
 }
 
 export function mapBoard(board) {
   const daysLeft = getDaysLeft(board.deadline)
+  // 백엔드 필드명을 화면 컴포넌트가 사용하는 이름으로 변환합니다.
   return {
     id: board.id,
     deadline: board.deadline,

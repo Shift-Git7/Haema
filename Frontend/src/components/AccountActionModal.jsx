@@ -10,6 +10,7 @@ export default function AccountActionModal({ mode, onClose, onConfirm }) {
     setError("");
     setIsSubmitting(true);
     try {
+      // 부모 컴포넌트의 로그아웃 또는 탈퇴 요청을 실행합니다.
       await onConfirm();
     } catch (requestError) {
       setError(requestError.message || "요청을 처리하지 못했어요.");
@@ -22,6 +23,7 @@ export default function AccountActionModal({ mode, onClose, onConfirm }) {
       className="modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
+        // 요청 처리 중에는 바깥 영역 클릭으로 모달이 닫히지 않게 합니다.
         if (event.target === event.currentTarget && !isSubmitting) onClose();
       }}
     >

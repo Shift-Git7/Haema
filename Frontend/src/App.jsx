@@ -46,6 +46,7 @@ function BoardPage({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("latest");
   const [visibleCount, setVisibleCount] = useState(6);
+  // 검색어가 바뀌면 더보기로 늘어난 목록을 처음 표시 개수로 되돌립니다.
   useEffect(() => setVisibleCount(6), [query]);
   const visibleRecruitments = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -161,7 +162,7 @@ function CreatePage({ initialRecruitment, onSave, onCancel }) {
 
   async function submit(event) {
     event.preventDefault();
-    // Prevent rapid clicks from sending duplicate create requests.
+    // 버튼을 빠르게 여러 번 눌러도 공고 저장 요청은 한 번만 보냅니다.
     if (submittingRef.current) return;
     if (!/^https?:\/\//i.test(form.url)) {
       setError("http:// 또는 https://로 시작하는 대회 URL을 입력해 주세요.");
@@ -839,6 +840,7 @@ export default function App() {
 
   useEffect(() => {
     if (!authenticated || !accessToken || !userId) return;
+    // 페이지 이동이나 재요청으로 이전 응답이 늦게 도착해도 상태를 덮어쓰지 않게 합니다.
     let cancelled = false;
     setLoading(true);
     setBoardError("");
@@ -910,6 +912,7 @@ export default function App() {
   }, [authenticated, accessToken, userId, boardRefreshKey]);
 
   async function saveRecruitment(form) {
+    // 화면 버튼 잠금과 별개로 저장 함수에서도 중복 호출을 막습니다.
     if (savingRecruitmentRef.current) return;
     savingRecruitmentRef.current = true;
     try {
@@ -1060,11 +1063,13 @@ export default function App() {
   }
 
   function navigateTo(nextPage) {
+    // 인증이 필요한 화면은 로그인 전에는 열지 않습니다.
     if ((nextPage === "mypage" || nextPage === "create") && !authenticated) {
       setPage("login");
       return;
     }
     if (nextPage === "board") {
+      // 로고를 눌러 게시판으로 돌아올 때 최신 공고를 다시 불러옵니다.
       setBoardError("");
       setBoardRefreshKey((key) => key + 1);
     }
