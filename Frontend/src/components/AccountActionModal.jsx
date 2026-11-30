@@ -4,18 +4,21 @@ import { useState } from "react";
 export default function AccountActionModal({ mode, onClose, onConfirm }) {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // mode 값으로 로그아웃 확인과 회원 탈퇴 확인 화면을 구분합니다.
   const isWithdraw = mode === "withdraw";
 
   // 확인 버튼을 눌렀을 때 계정 작업을 요청하고 실패 메시지를 표시합니다.
   async function submit(event) {
     event.preventDefault();
     setError("");
+    // 처리 중에는 확인 버튼과 바깥 클릭 닫기를 막아 중복 동작을 방지합니다.
     setIsSubmitting(true);
     try {
       // 부모 컴포넌트의 로그아웃 또는 탈퇴 요청을 실행합니다.
       await onConfirm();
     } catch (requestError) {
       setError(requestError.message || "요청을 처리하지 못했어요.");
+      // 실패 시 다시 시도할 수 있도록 제출 잠금을 해제합니다.
       setIsSubmitting(false);
     }
   }

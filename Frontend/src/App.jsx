@@ -50,6 +50,7 @@ function BoardPage({
   const [visibleCount, setVisibleCount] = useState(6);
   // 검색어가 바뀌면 더보기로 늘어난 목록을 처음 표시 개수로 되돌립니다.
   useEffect(() => setVisibleCount(6), [query]);
+  // 검색어나 정렬 방식이 바뀔 때만 공고 목록을 다시 계산합니다.
   const visibleRecruitments = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     return recruitments
@@ -66,6 +67,7 @@ function BoardPage({
           : b.createdAt - a.createdAt,
       );
   }, [recruitments, query, sort]);
+  // 더보기로 지정한 개수까지만 실제 카드 목록에 표시합니다.
   const shownRecruitments = visibleRecruitments.slice(0, visibleCount);
 
   return (
@@ -101,6 +103,7 @@ function BoardPage({
           </select>
         </label>
       </div>
+      {/* 오류, 로딩, 결과 있음, 결과 없음 상태를 구분해 안내합니다. */}
       {error ? (
         <div className="empty-state">
           <strong>공고를 불러오지 못했어요.</strong>
@@ -151,11 +154,13 @@ function BoardPage({
 
 // 모집 공고 작성 또는 수정 폼을 보여주고 제출을 처리합니다.
 function CreatePage({ initialRecruitment, onSave, onCancel }) {
+  // 수정 대상이 있으면 기존 값을, 없으면 빈 입력값을 폼의 시작값으로 사용합니다.
   const isEditing = Boolean(initialRecruitment);
   const [form, setForm] = useState(() =>
     getRecruitmentForm(initialRecruitment),
   );
   const [error, setError] = useState("");
+  // busy는 버튼 표시용이며, ref는 빠른 연속 제출을 즉시 차단하는 데 사용합니다.
   const [busy, setBusy] = useState(false);
   const submittingRef = useRef(false);
 
@@ -169,6 +174,7 @@ function CreatePage({ initialRecruitment, onSave, onCancel }) {
     event.preventDefault();
     // 버튼을 빠르게 여러 번 눌러도 공고 저장 요청은 한 번만 보냅니다.
     if (submittingRef.current) return;
+    // URL과 날짜 형식은 서버 요청 전에 검사해 입력 오류를 바로 알려줍니다.
     if (!/^https?:\/\//i.test(form.url)) {
       setError("http:// 또는 https://로 시작하는 대회 URL을 입력해 주세요.");
       return;
@@ -181,10 +187,12 @@ function CreatePage({ initialRecruitment, onSave, onCancel }) {
     setBusy(true);
     setError("");
     try {
+      // 입력창의 모집 인원은 문자열이므로 숫자로 바꿔 저장 함수에 전달합니다.
       await onSave({ ...form, people: Number(form.people) });
     } catch (saveError) {
       setError(saveError.message);
     } finally {
+      // 저장 성공 여부와 관계없이 잠금을 풀어 다음 제출이 가능하게 합니다.
       submittingRef.current = false;
       setBusy(false);
     }
@@ -348,6 +356,7 @@ function MyPage({
   const [accountAction, setAccountAction] = useState(null);
   const [selectedApplicant, setSelectedApplicant] = useState(null);
   const [dashboardError, setDashboardError] = useState("");
+  // 내 공고 탭과 지원 내역 탭에 필요한 항목만 각각 골라 둡니다.
   const mine = recruitments.filter((item) => item.owner === "me");
   const myApplications = applications.filter(
     (application) => application.applicantId === "me",
@@ -357,8 +366,10 @@ function MyPage({
   async function runAction(action) {
     setDashboardError("");
     try {
+      // 삭제, 지원 수락·거절처럼 비동기로 처리되는 계정 작업을 공통 실행합니다.
       await action();
     } catch (error) {
+      // 작업이 실패하면 공통 오류 상태에 담아 화면에 표시합니다.
       setDashboardError(error.message);
     }
   }
@@ -366,6 +377,7 @@ function MyPage({
   // 프로필 수정 폼 제출 후 저장을 요청합니다.
   function submitProfile(event) {
     event.preventDefault();
+    // 브라우저 새로고침을 막고, 저장 오류는 runAction에서 처리하게 합니다.
     void runAction(() => onSaveProfile(profile));
   }
 
@@ -420,6 +432,7 @@ function MyPage({
             {dashboardError}
           </p>
         )}
+        {/* 프로필 탭에서는 입력을 받고, 게시글·지원 탭에서는 목록을 표시합니다. */}
         {tab === "profile" ? (
           <form className="profile-form" onSubmit={submitProfile}>
             <div className="profile-avatar profile-avatar--large">계</div>
@@ -455,6 +468,7 @@ function MyPage({
           <div className="owned-list">
             {mine.length ? (
               mine.map((item) => {
+                // 각 공고 카드에는 해당 공고에 지원한 사람만 연결합니다.
                 const applicants = applications.filter(
                   (application) =>
                     application.recruitmentId === item.id &&
@@ -672,8 +686,10 @@ function AuthPage({ mode, onSwitch, onSubmit, onHome }) {
     setError("");
     setNotice("");
     setBusy(true);
+    // 현재 로그인/회원가입 폼의 입력값을 읽어 API에 전달할 객체로 만듭니다.
     const form = new FormData(event.currentTarget);
     try {
+      // 회원가입일 때만 학교 이메일과 비밀번호 정책을 검사합니다.
       const payload = Object.fromEntries(form.entries());
       if (isSignup) {
         const emailDomain = payload.email
@@ -702,6 +718,7 @@ function AuthPage({ mode, onSwitch, onSubmit, onHome }) {
           );
         }
       }
+      // API 호출은 부모 App에 맡기고 이 컴포넌트는 응답에 따라 안내 문구를 갱신합니다.
       const result = await onSubmit(isSignup ? "signup" : "login", payload);
       if (result?.message) setNotice(result.message);
     } catch (requestError) {
@@ -828,6 +845,7 @@ function AuthPage({ mode, onSwitch, onSubmit, onHome }) {
 
 // 앱의 페이지 상태와 백엔드 데이터 요청을 관리하고 화면을 연결합니다.
 export default function App() {
+  // 페이지 상태와 서비스 데이터는 이 최상위 컴포넌트에서 관리합니다.
   const [page, setPage] = useState("login");
   const [recruitments, setRecruitments] = useState([]);
   const [applications, setApplications] = useState([]);
@@ -836,6 +854,7 @@ export default function App() {
     major: "",
     awards: "",
   }));
+  // 토큰과 사용자 ID가 모두 저장되어 있을 때만 로그인 상태로 시작합니다.
   const [authenticated, setAuthenticated] = useState(() =>
     Boolean(readRawStorage(ACCESS_TOKEN_KEY) && readRawStorage(USER_ID_KEY)),
   );
@@ -846,6 +865,7 @@ export default function App() {
   const [selected, setSelected] = useState(null);
   const [applying, setApplying] = useState(null);
   const [editingRecruitment, setEditingRecruitment] = useState(null);
+  // 브라우저에 저장된 인증 정보를 API 요청에 사용합니다.
   const userId = readRawStorage(USER_ID_KEY);
   const accessToken = readRawStorage(ACCESS_TOKEN_KEY);
 
@@ -855,6 +875,7 @@ export default function App() {
     let cancelled = false;
     setLoading(true);
     setBoardError("");
+    // 첫 화면에 필요한 공고·마이페이지·프로필 데이터를 병렬로 요청합니다.
     Promise.all([
       apiRequest("/api/common/board?limit=100&offset=0", {
         token: accessToken,
@@ -864,6 +885,7 @@ export default function App() {
     ])
       .then(async ([boardData, myPageData, recordData]) => {
         if (cancelled) return;
+        // 작성자 ID를 모아 각 공고가 현재 사용자의 공고인지 구분합니다.
         const ownBoardIds = new Set(
           (myPageData.createdBoards ?? []).map((board) => board.id),
         );
@@ -873,6 +895,7 @@ export default function App() {
             owner: ownBoardIds.has(board.id) ? "me" : undefined,
           })),
         );
+        // 내가 지원한 항목을 화면에서 사용하는 공통 형태로 변환합니다.
         const appliedBoards = (myPageData.appliedBoards ?? []).map((item) => ({
           id: item.applicationId,
           recruitmentId: item.board?.id,
@@ -882,6 +905,7 @@ export default function App() {
           introduction: "",
           applicantId: "me",
         }));
+        // 내가 만든 각 공고의 지원자 목록을 동시에 조회합니다.
         const receivedResults = await Promise.all(
           [...ownBoardIds].map((boardId) =>
             apiRequest(
@@ -909,6 +933,7 @@ export default function App() {
       .catch((error) => {
         if (cancelled) return;
         setBoardError(error.message);
+        // 인증 오류라면 만료된 토큰이 남지 않도록 로그인 정보를 정리합니다.
         if (/인증|로그인|token/i.test(error.message)) {
           clearAuthStorage();
           setAuthenticated(false);
@@ -917,6 +942,7 @@ export default function App() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+    // 컴포넌트 상태가 바뀐 뒤 도착한 이전 요청 응답은 무시합니다.
     return () => {
       cancelled = true;
     };
@@ -928,6 +954,7 @@ export default function App() {
     if (savingRecruitmentRef.current) return;
     savingRecruitmentRef.current = true;
     try {
+      // 화면 폼의 이름을 백엔드가 받는 필드명으로 변환합니다.
       const payload = {
         eventName: form.organizer,
         title: form.title,
@@ -937,6 +964,7 @@ export default function App() {
         contactEmail: form.contact,
         deadline: form.deadline,
       };
+      // 수정 대상이 있으면 PATCH, 새 글이면 POST 요청을 사용합니다.
       if (editingRecruitment) {
         await apiRequest(`/api/host/board/${editingRecruitment.id}`, {
           method: "PATCH",
@@ -950,6 +978,7 @@ export default function App() {
           body: JSON.stringify(payload),
         });
       }
+      // 저장에 성공했으므로 작성 화면을 닫고 게시판으로 돌아갑니다.
       setEditingRecruitment(null);
       setPage("board");
       try {
@@ -970,6 +999,7 @@ export default function App() {
         );
         setBoardError("");
       } catch (refreshError) {
+        // 공고 저장은 끝났지만 목록 조회가 실패했을 때 중복 저장을 피하도록 알립니다.
         setBoardError(
           `저장은 완료됐지만 목록을 갱신하지 못했습니다. 중복 등록하지 말고 해마 로고를 눌러 다시 불러오세요. (${refreshError.message})`,
         );
@@ -994,6 +1024,7 @@ export default function App() {
 
   // 지원 내용을 백엔드에 저장하고 내 지원 목록을 다시 불러옵니다.
   async function submitApplication(form) {
+    // 지원서를 전송한 뒤 성공하면 지원 모달을 닫고 마이페이지 지원 목록을 갱신합니다.
     await apiRequest(`/api/app/record/${applying.id}`, {
       method: "POST",
       token: accessToken,
@@ -1019,6 +1050,7 @@ export default function App() {
 
   // 공고 삭제를 요청하고 화면의 공고 목록에서도 제거합니다.
   async function deleteRecruitment(id) {
+    // 서버에서 삭제가 성공한 뒤에만 화면 목록에서도 공고를 제거합니다.
     await apiRequest(`/api/host/board/${id}`, {
       method: "DELETE",
       token: accessToken,
@@ -1028,6 +1060,7 @@ export default function App() {
 
   // 지원자의 상태를 수락 또는 거절로 변경하고 목록에 반영합니다.
   async function decideApplication(id, status) {
+    // 선택한 수락·거절 상태를 저장하고 해당 지원자의 표시 상태를 갱신합니다.
     await apiRequest(`/api/host/app/${id}`, {
       method: "PATCH",
       token: accessToken,
@@ -1069,6 +1102,7 @@ export default function App() {
         body: JSON.stringify(values),
       });
     }
+    // 로그인 성공 응답에서 받은 토큰과 사용자 ID를 이후 요청에 재사용합니다.
     const result = await apiRequest("/api/common/log-in", {
       method: "POST",
       body: JSON.stringify(values),
@@ -1094,6 +1128,7 @@ export default function App() {
       setBoardError("");
       setBoardRefreshKey((key) => key + 1);
     }
+    // 작성 화면을 벗어나면 이전에 선택한 수정 대상이 남지 않게 초기화합니다.
     if (nextPage !== "create") setEditingRecruitment(null);
     setPage(nextPage);
   }
@@ -1101,6 +1136,7 @@ export default function App() {
   // 프로필 변경을 화면에 반영하고 저장이 필요한 경우 백엔드에 전송합니다.
   async function saveProfile(nextProfile, shouldSave = true) {
     setProfile(nextProfile);
+    // 입력 중에는 화면만 갱신하고, 저장을 요청받았을 때 서버에 PATCH를 보냅니다.
     if (!shouldSave) return;
     const result = await apiRequest(`/api/common/record/${userId}`, {
       method: "PATCH",

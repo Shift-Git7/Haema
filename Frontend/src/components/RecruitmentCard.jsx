@@ -10,6 +10,7 @@ export default function RecruitmentCard({ recruitment, onOpen }) {
         </span>
         <span className="days-left">D-{recruitment.daysLeft}</span>
       </div>
+      {/* 선택한 공고 객체를 부모에게 전달해 상세 모달을 엽니다. */}
       <button
         className="recruitment-card__title"
         onClick={() => onOpen(recruitment)}

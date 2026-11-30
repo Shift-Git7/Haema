@@ -7,12 +7,14 @@ export default function RecruitmentModal({
   onApply,
   isOwner = false,
 }) {
+  // 선택된 공고가 없으면 모달 자체를 렌더링하지 않습니다.
   if (!recruitment) return null;
   return (
     <div
       className="modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
+        // 모달 바깥 배경을 눌렀을 때만 닫고, 내용 영역 클릭은 유지합니다.
         if (event.target === event.currentTarget) onClose();
       }}
     >
@@ -57,6 +59,7 @@ export default function RecruitmentModal({
             <p>
               모집 마감 <strong>D-{recruitment.daysLeft}</strong>
             </p>
+            {/* 작성자는 본인 공고에 지원할 수 없도록 버튼을 막습니다. */}
             <button
               className="button button--primary"
               disabled={isOwner}

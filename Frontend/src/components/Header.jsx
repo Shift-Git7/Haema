@@ -7,6 +7,7 @@ export default function Header({ page, onNavigate }) {
       <div className="topbar__inner">
         <Brand onHome={() => onNavigate("board")} />
         <nav className="topbar__nav" aria-label="주요 메뉴">
+          {/* 현재 화면에 해당하는 메뉴에 활성화 표시를 붙입니다. */}
           <button
             className={page === "board" ? "is-active" : ""}
             onClick={() => onNavigate("board")}
@@ -20,6 +21,7 @@ export default function Header({ page, onNavigate }) {
             공고 작성
           </button>
         </nav>
+        {/* 페이지 이동은 부모 App의 공통 이동 함수에 맡깁니다. */}
         <button
           className="account-pill"
           onClick={() => onNavigate("mypage")}
