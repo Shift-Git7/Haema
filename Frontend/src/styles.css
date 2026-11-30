@@ -51,6 +51,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .brand--footer img{width:min(220px,52vw);height:80px}
 }
 
+/* 태블릿 화면에서는 메뉴를 별도 줄로 분리하지 않고 상단바 안에 둡니다. */
+@media (min-width:621px) and (max-width:900px){
+  .topbar{height:136px}
+  .topbar__inner{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:0 22px}
+  .topbar__inner>.brand{grid-column:1;grid-row:1;min-width:0}
+  .topbar__nav{grid-column:2;grid-row:1;height:100%;gap:clamp(14px,2vw,24px);justify-content:center;background:transparent}
+  .topbar__nav button{font-size:14px;padding:0 6px}
+  .topbar__inner>.account-pill{grid-column:3;grid-row:1;white-space:nowrap}
+  .brand img{width:min(280px,35vw);height:116px}
+}
+
 
 
 
