@@ -35,6 +35,7 @@ export async function apiRequest(path, { token, ...options } = {}) {
   return data
 }
 
+// 마감일과 오늘 날짜의 차이를 계산해 남은 일수를 반환합니다.
 function getDaysLeft(deadlineValue) {
   const dateParts = String(deadlineValue ?? '').match(/^(\d{4})[-/](\d{2})[-/](\d{2})/)
   if (!dateParts) return 0
@@ -49,6 +50,7 @@ function getDaysLeft(deadlineValue) {
   return Math.max(0, Math.round((deadlineDay - todayDay) / 86400000))
 }
 
+// 백엔드 공고 한 건을 카드와 상세 화면에서 쓰는 데이터 모양으로 바꿉니다.
 export function mapBoard(board) {
   const daysLeft = getDaysLeft(board.deadline)
   // 백엔드 필드명을 화면 컴포넌트가 사용하는 이름으로 변환합니다.
@@ -68,6 +70,7 @@ export function mapBoard(board) {
   }
 }
 
+// 공고 데이터를 작성·수정 폼에서 사용할 초기 입력값으로 바꿉니다.
 export function getRecruitmentForm(recruitment) {
   if (!recruitment) return { organizer: '', deadline: '', url: '', title: '', people: '', contact: '', content: '' }
   return {
@@ -81,6 +84,7 @@ export function getRecruitmentForm(recruitment) {
   }
 }
 
+// 백엔드의 지원 상태 코드를 화면에 표시할 한국어 문구로 바꿉니다.
 export function getApplicationStatusLabel(status) {
   if (status === 'accepted') return '합격'
   if (status === 'rejected') return '탈락'

@@ -1,5 +1,6 @@
 import { categoryClassName, formatPeople } from "../data/recruitments.js";
 
+// 공고 한 건의 요약 정보를 카드로 표시하고 클릭 시 상세 화면을 엽니다.
 export default function RecruitmentCard({ recruitment, onOpen }) {
   return (
     <article className="recruitment-card">

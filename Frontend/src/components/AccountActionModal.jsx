@@ -1,10 +1,12 @@
 import { useState } from "react";
 
+// 로그아웃 또는 회원 탈퇴를 확인하고 처리 결과를 모달에 표시합니다.
 export default function AccountActionModal({ mode, onClose, onConfirm }) {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isWithdraw = mode === "withdraw";
 
+  // 확인 버튼을 눌렀을 때 계정 작업을 요청하고 실패 메시지를 표시합니다.
   async function submit(event) {
     event.preventDefault();
     setError("");

@@ -1,10 +1,12 @@
 import { useState } from "react";
 
+// 선택한 공고에 지원할 때 자기소개를 입력하고 제출하는 모달입니다.
 export default function ApplyModal({ recruitment, onClose, onSubmit }) {
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   if (!recruitment) return null;
+  // 지원 내용을 부모의 백엔드 요청 함수로 전달하고 오류를 표시합니다.
   function handleSubmit(event) {
     event.preventDefault();
     setError("");

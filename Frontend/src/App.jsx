@@ -22,6 +22,7 @@ import {
   readRawStorage,
 } from "./api.js";
 
+// 페이지의 작은 제목과 큰 제목, 오른쪽 작업 버튼을 공통으로 보여줍니다.
 function PageHeading({ eyebrow, title, children }) {
   return (
     <div className="page-heading">
@@ -34,6 +35,7 @@ function PageHeading({ eyebrow, title, children }) {
   );
 }
 
+// 검색, 정렬, 더보기 기능과 함께 모집 공고 목록을 보여줍니다.
 function BoardPage({
   recruitments,
   onCreate,
@@ -147,6 +149,7 @@ function BoardPage({
   );
 }
 
+// 모집 공고 작성 또는 수정 폼을 보여주고 제출을 처리합니다.
 function CreatePage({ initialRecruitment, onSave, onCancel }) {
   const isEditing = Boolean(initialRecruitment);
   const [form, setForm] = useState(() =>
@@ -156,10 +159,12 @@ function CreatePage({ initialRecruitment, onSave, onCancel }) {
   const [busy, setBusy] = useState(false);
   const submittingRef = useRef(false);
 
+  // 입력한 값을 해당 이름의 폼 항목에 반영합니다.
   function update(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
   }
 
+  // 입력값을 검사한 뒤 부모에게 공고 저장을 요청합니다.
   async function submit(event) {
     event.preventDefault();
     // 버튼을 빠르게 여러 번 눌러도 공고 저장 요청은 한 번만 보냅니다.
@@ -325,6 +330,7 @@ function CreatePage({ initialRecruitment, onSave, onCancel }) {
   );
 }
 
+// 내 공고, 지원 내역, 프로필과 계정 관리 메뉴를 보여줍니다.
 function MyPage({
   recruitments,
   applications,
@@ -347,6 +353,7 @@ function MyPage({
     (application) => application.applicantId === "me",
   );
 
+  // 선택한 로그아웃 또는 회원 탈퇴 작업을 실행합니다.
   async function runAction(action) {
     setDashboardError("");
     try {
@@ -356,6 +363,7 @@ function MyPage({
     }
   }
 
+  // 프로필 수정 폼 제출 후 저장을 요청합니다.
   function submitProfile(event) {
     event.preventDefault();
     void runAction(() => onSaveProfile(profile));
@@ -651,12 +659,14 @@ function MyPage({
   );
 }
 
+// 로그인과 회원가입 화면을 함께 처리하는 인증 페이지입니다.
 function AuthPage({ mode, onSwitch, onSubmit, onHome }) {
   const isSignup = mode === "signup";
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // 인증 입력값을 부모 컴포넌트에 전달하고 요청 결과를 표시합니다.
   async function submit(event) {
     event.preventDefault();
     setError("");
@@ -816,6 +826,7 @@ function AuthPage({ mode, onSwitch, onSubmit, onHome }) {
   );
 }
 
+// 앱의 페이지 상태와 백엔드 데이터 요청을 관리하고 화면을 연결합니다.
 export default function App() {
   const [page, setPage] = useState("login");
   const [recruitments, setRecruitments] = useState([]);
@@ -911,6 +922,7 @@ export default function App() {
     };
   }, [authenticated, accessToken, userId, boardRefreshKey]);
 
+  // 공고를 새로 등록하거나 수정한 뒤 게시판 목록을 갱신합니다.
   async function saveRecruitment(form) {
     // 화면 버튼 잠금과 별개로 저장 함수에서도 중복 호출을 막습니다.
     if (savingRecruitmentRef.current) return;
@@ -967,17 +979,20 @@ export default function App() {
     }
   }
 
+  // 새 공고 작성 화면을 빈 폼으로 엽니다.
   function startNewRecruitment() {
     setEditingRecruitment(null);
     setPage("create");
   }
 
+  // 선택한 공고를 수정할 수 있도록 작성 화면에 전달합니다.
   function startEditingRecruitment(recruitment) {
     setSelected(null);
     setEditingRecruitment(recruitment);
     setPage("create");
   }
 
+  // 지원 내용을 백엔드에 저장하고 내 지원 목록을 다시 불러옵니다.
   async function submitApplication(form) {
     await apiRequest(`/api/app/record/${applying.id}`, {
       method: "POST",
@@ -1002,6 +1017,7 @@ export default function App() {
     ]);
   }
 
+  // 공고 삭제를 요청하고 화면의 공고 목록에서도 제거합니다.
   async function deleteRecruitment(id) {
     await apiRequest(`/api/host/board/${id}`, {
       method: "DELETE",
@@ -1010,6 +1026,7 @@ export default function App() {
     setRecruitments((items) => items.filter((item) => item.id !== id));
   }
 
+  // 지원자의 상태를 수락 또는 거절로 변경하고 목록에 반영합니다.
   async function decideApplication(id, status) {
     await apiRequest(`/api/host/app/${id}`, {
       method: "PATCH",
@@ -1025,6 +1042,7 @@ export default function App() {
     );
   }
 
+  // 저장된 인증 정보와 사용자 데이터를 초기화하고 로그인 화면으로 이동합니다.
   function logOut() {
     clearAuthStorage();
     setAuthenticated(false);
@@ -1034,6 +1052,7 @@ export default function App() {
     setPage("login");
   }
 
+  // 회원 탈퇴를 백엔드에 요청한 뒤 로그아웃 처리합니다.
   async function withdrawAccount() {
     await apiRequest("/api/common/account", {
       method: "DELETE",
@@ -1042,6 +1061,7 @@ export default function App() {
     logOut();
   }
 
+  // 선택된 모드에 따라 회원가입 또는 로그인 API를 호출합니다.
   async function handleAuth(mode, values) {
     if (mode === "signup") {
       return apiRequest("/api/common/sign-up", {
@@ -1062,6 +1082,7 @@ export default function App() {
     return result;
   }
 
+  // 로그인 여부를 확인하고 필요한 초기화와 함께 페이지를 이동합니다.
   function navigateTo(nextPage) {
     // 인증이 필요한 화면은 로그인 전에는 열지 않습니다.
     if ((nextPage === "mypage" || nextPage === "create") && !authenticated) {
@@ -1077,6 +1098,7 @@ export default function App() {
     setPage(nextPage);
   }
 
+  // 프로필 변경을 화면에 반영하고 저장이 필요한 경우 백엔드에 전송합니다.
   async function saveProfile(nextProfile, shouldSave = true) {
     setProfile(nextProfile);
     if (!shouldSave) return;

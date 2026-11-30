@@ -1,5 +1,6 @@
 import Brand from "./Brand.jsx";
 
+// 페이지 하단 안내와 로고를 표시하고 로고 클릭 시 게시판으로 이동합니다.
 export default function Footer({ onNavigate }) {
   return (
     <footer className="footer">

@@ -1,3 +1,4 @@
+// 지원자의 자기소개와 현재 지원 상태를 상세 모달로 보여줍니다.
 export default function ApplicantDetailModal({ applicant, onClose }) {
   if (!applicant) return null;
 

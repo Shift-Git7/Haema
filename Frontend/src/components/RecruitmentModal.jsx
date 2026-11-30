@@ -1,5 +1,6 @@
 import { categoryClassName, formatPeople } from "../data/recruitments.js";
 
+// 선택한 모집 공고의 상세 정보와 지원 버튼을 모달로 보여줍니다.
 export default function RecruitmentModal({
   recruitment,
   onClose,
