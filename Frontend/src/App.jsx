@@ -922,6 +922,9 @@ export default function App() {
             status: item.status,
             statusLabel: item.statusLabel,
             introduction: item.content,
+            // 모집자가 지원서 상세에서 볼 수 있도록 API가 돌려준 프로필 항목도 보관합니다.
+            major: item.major ?? "",
+            awards: item.awards ?? "",
           }));
         setApplications([...appliedBoards, ...receivedApplications]);
         setProfile((current) => ({

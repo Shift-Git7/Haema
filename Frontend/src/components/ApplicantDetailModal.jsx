@@ -19,14 +19,31 @@ export default function ApplicantDetailModal({ applicant, onClose }) {
         aria-labelledby="applicant-detail-title"
       >
         <header className="detail-modal__banner">
-          <button className="modal-close" onClick={onClose} aria-label="닫기">×</button>
+          <button className="modal-close" onClick={onClose} aria-label="닫기">
+            ×
+          </button>
           <p className="eyebrow">APPLICATION</p>
           <h2 id="applicant-detail-title">지원서 내용</h2>
           <p>{applicant.statusLabel ?? applicant.status}</p>
         </header>
         <div className="applicant-profile-body">
-          <p className="applicant-profile-body__intro">{applicant.introduction}</p>
-          <button className="button button--outline" onClick={onClose}>닫기</button>
+          <section>
+            <h3>지원 자기소개</h3>
+            <p className="applicant-profile-body__intro">
+              {applicant.introduction || "작성한 내용이 없습니다."}
+            </p>
+          </section>
+          <section>
+            <h3>전공</h3>
+            <p>{applicant.major || "회원가입 시 입력하지 않았습니다."}</p>
+          </section>
+          <section>
+            <h3>수상 경력</h3>
+            <p>{applicant.awards || "회원가입 시 입력하지 않았습니다."}</p>
+          </section>
+          <button className="button button--outline" onClick={onClose}>
+            닫기
+          </button>
         </div>
       </section>
     </div>

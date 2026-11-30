@@ -6,7 +6,8 @@ import { boardInput, uuid, pagination, decision } from "../host/validation.js";
 
 const boardColumns =
   "id,owner_id,event_name,deadline,source_url,title,recruiting_content,recruitment_count,contact_email,created_at,updated_at";
-const applicationColumns = "id,board_id,content,status,created_at,updated_at";
+const applicationColumns =
+  "id,board_id,applicant_id,content,status,created_at,updated_at";
 const toBoard = (b) => ({
   id: b.id,
   eventName: b.event_name,
@@ -23,6 +24,8 @@ const toApplication = (a) => ({
   id: a.id,
   boardId: a.board_id,
   content: a.content,
+  major: a.profile?.major ?? "",
+  awards: a.profile?.awards ?? "",
   status: a.status,
   statusLabel: { pending: "검토 중", accepted: "합격", rejected: "탈락" }[
     a.status
@@ -30,6 +33,24 @@ const toApplication = (a) => ({
   createdAt: a.created_at,
   updatedAt: a.updated_at,
 });
+
+// 지원자 ID 목록으로 프로필의 전공·수상 경력만 조회해 지원서 응답에 합칩니다.
+async function withApplicantProfiles(db, applications) {
+  const rows = applications ?? [];
+  const applicantIds = [...new Set(rows.map((row) => row.applicant_id).filter(Boolean))];
+  if (applicantIds.length === 0) return rows.map(toApplication);
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("id,major,awards")
+    .in("id", applicantIds);
+  checkDb(error);
+
+  const profilesById = new Map((data ?? []).map((profile) => [profile.id, profile]));
+  return rows.map((row) =>
+    toApplication({ ...row, profile: profilesById.get(row.applicant_id) }),
+  );
+}
 async function ownBoard(req, id) {
   const { data, error } = await req.hostDb
     .from("boards")
@@ -133,7 +154,10 @@ export function createHostRouter({
       .order("id", { ascending: false })
       .range(p.offset, p.offset + p.limit - 1);
     checkDb(error);
-    res.json({ items: (data ?? []).map(toApplication), pagination: p });
+    res.json({
+      items: await withApplicantProfiles(req.hostDb, data),
+      pagination: p,
+    });
   });
   router.get("/app/:id", async (req, res) => {
     const id = uuid(req.params.id);
@@ -146,7 +170,8 @@ export function createHostRouter({
     checkDb(error);
     if (!data)
       throw new HttpError(404, "NOT_FOUND", "지원서를 찾을 수 없습니다.");
-    res.json({ application: toApplication(data) });
+    const [application] = await withApplicantProfiles(req.hostDb, [data]);
+    res.json({ application });
   });
   router.patch("/app/:id", async (req, res) => {
     const id = uuid(req.params.id);
